@@ -339,8 +339,8 @@
         type="button"
         class="theme-toggle-btn cursor-pointer"
         @click.stop.prevent="toggleTheme"
-        :title="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
-        :aria-label="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
+        :title="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
+        :aria-label="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
       >
         <svg
           v-if="isDarkTheme"
@@ -353,8 +353,7 @@
           stroke-linecap="square"
           aria-hidden="true"
         >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         </svg>
         <svg
           v-else
@@ -367,9 +366,10 @@
           stroke-linecap="square"
           aria-hidden="true"
         >
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
         </svg>
-        <span class="theme-toggle-label">{{ isDarkTheme ? 'LIGHT' : 'DARK' }}</span>
+        <span class="theme-toggle-label">{{ isDarkTheme ? 'DARK' : 'LIGHT' }}</span>
       </button>
       <button
         v-show="!isMonitorView"
