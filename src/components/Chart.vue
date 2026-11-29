@@ -333,44 +333,8 @@
       </div>
     </div>
 
-    <!-- Top Right: Theme & Fullscreen Toggle Buttons -->
+    <!-- Top Right: Fullscreen (top) & Theme (below) Toggle Buttons -->
     <div class="top-bar-right">
-      <button
-        type="button"
-        class="theme-toggle-btn cursor-pointer"
-        @click.stop.prevent="toggleTheme"
-        :title="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
-        :aria-label="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
-      >
-        <svg
-          v-if="isDarkTheme"
-          viewBox="0 0 24 24"
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="square"
-          aria-hidden="true"
-        >
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-        <svg
-          v-else
-          viewBox="0 0 24 24"
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="square"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
-        </svg>
-        <span class="theme-toggle-label">{{ isDarkTheme ? 'DARK' : 'LIGHT' }}</span>
-      </button>
       <button
         v-show="!isMonitorView"
         type="button"
@@ -385,6 +349,41 @@
           class="full-screen-icon"
           draggable="false"
         />
+      </button>
+      <button
+        type="button"
+        class="theme-toggle-btn cursor-pointer"
+        @click.stop.prevent="toggleTheme"
+        :title="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
+        :aria-label="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
+      >
+        <svg
+          v-if="isDarkTheme"
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg
+          v-else
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+        </svg>
       </button>
     </div>
 
@@ -4387,25 +4386,24 @@ export default defineComponent({
   top: 7px;
   right: 10px;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
   z-index: 9999;
 
   .theme-toggle-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    width: 25px;
     height: 25px;
-    padding: 0 8px;
+    padding: 0;
     background: rgba(0, 0, 0, 0.05);
     color: #374151;
     border: none;
     border-radius: 0;
     box-shadow: none;
-    font-size: var(--ui-font-size);
-    font-weight: 700;
-    letter-spacing: 0.4px;
+    box-sizing: border-box;
     line-height: 1;
     flex-shrink: 0;
     cursor: pointer;
@@ -4418,10 +4416,6 @@ export default defineComponent({
     svg {
       display: block;
       flex-shrink: 0;
-    }
-
-    .theme-toggle-label {
-      white-space: nowrap;
     }
   }
 
@@ -4459,12 +4453,8 @@ export default defineComponent({
     gap: 4px;
 
     .theme-toggle-btn {
+      width: 24px;
       height: 24px;
-      padding: 0 6px;
-
-      .theme-toggle-label {
-        display: none;
-      }
     }
 
     .full-screen-button {
