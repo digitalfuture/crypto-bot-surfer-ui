@@ -1210,10 +1210,23 @@ export default defineComponent({
     },
 
     displayBotStatusList(): IBotStatus[] {
-      if (this.isLiveOnly) {
-        return this.botStatusList.filter((b) => this.isBotLive(b.name || b.id));
-      }
-      return this.botStatusList;
+      const base = this.isLiveOnly
+        ? this.botStatusList.filter((b) => this.isBotLive(b.name || b.id))
+        : this.botStatusList;
+      if (!this.lines || this.lines.length === 0) return base;
+
+      const orderMap = new Map<string, number>();
+      this.lines.forEach((l: ILine, idx: number) => {
+        orderMap.set(this.normalizeBotName(l.fileName || l.name || ""), idx);
+      });
+
+      return [...base].sort((a, b) => {
+        const keyA = this.normalizeBotName(a.id || a.name || "");
+        const keyB = this.normalizeBotName(b.id || b.name || "");
+        const idxA = orderMap.has(keyA) ? orderMap.get(keyA)! : 999;
+        const idxB = orderMap.has(keyB) ? orderMap.get(keyB)! : 999;
+        return idxA - idxB;
+      });
     },
 
     activeLivePositionsCount(): number {
@@ -2835,6 +2848,25 @@ export default defineComponent({
         }
       }
 
+      // 5. Align this.lines order strictly with serverLines order (fixes stale IndexedDB order)
+      const serverOrderMap = new Map<string, number>();
+      this.serverLines.forEach((f: IServerLine, idx: number) => {
+        serverOrderMap.set(this.normalizeBotName(f.name), idx);
+      });
+      const reordered = [...this.lines].sort((a: ILine, b: ILine) => {
+        const idxA = serverOrderMap.get(this.normalizeBotName(a.fileName || a.name)) ?? 999;
+        const idxB = serverOrderMap.get(this.normalizeBotName(b.fileName || b.name)) ?? 999;
+        return idxA - idxB;
+      });
+      const orderChanged = reordered.some((l, idx) => l !== this.lines[idx]);
+      if (orderChanged) {
+        reordered.forEach((l, idx) => {
+          l.color = this.getColor(idx);
+        });
+        this.lines = reordered;
+        hasChanges = true;
+      }
+
       return hasChanges;
     },
 
@@ -2958,8 +2990,12 @@ export default defineComponent({
     },
 
     updateChart(): void {
-      if (!uChart || uChart.series.length !== this.lines.length + 2) {
-        this.initChart();
+      if (
+        !uChart ||
+        uChart.series.length !== this.lines.length + 2 ||
+        this.lines.some((l, i) => uChart!.series[i + 2]?.label !== l.name)
+      ) {
+        this.initChart(true);
         return;
       }
       this.updateLines();

@@ -337,7 +337,8 @@ export const GET: APIRoute = async () => {
       const cleanB = b.id.replace(/^(orderbook|ob|mm|vol|lr)[-_]/i, "");
       const idxA = order.indexOf(cleanA) !== -1 ? order.indexOf(cleanA) : order.indexOf(a.id);
       const idxB = order.indexOf(cleanB) !== -1 ? order.indexOf(cleanB) : order.indexOf(b.id);
-      return (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+      const diff = (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+      return diff !== 0 ? diff : a.id.localeCompare(b.id);
     });
 
     const liveBots = bots.filter((b) => b.isLive);

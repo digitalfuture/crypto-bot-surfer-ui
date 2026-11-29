@@ -145,7 +145,8 @@ export const GET: APIRoute = async ({ request }) => {
       const cleanB = idB.replace(/^(orderbook|ob|mm|vol|lr)[-_]/i, "");
       const idxA = order.indexOf(cleanA) !== -1 ? order.indexOf(cleanA) : order.indexOf(idA);
       const idxB = order.indexOf(cleanB) !== -1 ? order.indexOf(cleanB) : order.indexOf(idB);
-      return (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+      const diff = (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+      return diff !== 0 ? diff : idA.localeCompare(idB);
     });
 
     for (const fileName of csvFiles) {
