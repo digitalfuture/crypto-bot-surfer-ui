@@ -889,25 +889,6 @@ export default defineComponent({
       coinFilterSearch: "" as string,
       excludedCoins: new Set<string>(),
 
-      darkColors: [
-        "#e05260",
-        "#f59e0b",
-        "#3b82f6",
-        "#d97706",
-        "#10b981",
-        "#a855f7",
-        "#ea580c",
-        "#06b6d4",
-        "#8b5cf6",
-        "#fb7185",
-        "#14b8a6",
-        "#60a5fa",
-        "#ec4899",
-        "#84cc16",
-        "#eab308",
-        "#c084fc",
-      ],
-
       colors: [
         "maroon",
         "orange",
@@ -3600,7 +3581,7 @@ export default defineComponent({
 
     //// Colors & Theme
     getColor(index: number): string {
-      const palette = this.isDarkTheme ? this.darkColors : this.colors;
+      const palette = this.colors;
       if (index < palette.length) {
         return palette[index];
       }
@@ -3623,11 +3604,6 @@ export default defineComponent({
           window.localStorage.setItem("crypto_bot_theme", nextTheme);
         }
       } catch (e) {}
-
-      // Refresh line palette to ensure crisp legibility in the active theme
-      this.lines.forEach((line, idx) => {
-        line.color = this.getColor(idx);
-      });
 
       if (!this.isLoading && this.lines.length > 0 && !this.isMonitorView) {
         this.initChart(true);
