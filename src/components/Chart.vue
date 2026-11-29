@@ -4905,9 +4905,20 @@ export default defineComponent({
     margin-bottom: 8px;
     flex-shrink: 0;
 
-    .text-green { color: #86efac; }
-    .text-red { color: #fecaca; }
-    .text-yellow { color: #fde047; }
+    .text-green,
+    .text-red,
+    .text-yellow {
+      display: inline-block;
+      background: var(--background-color);
+      padding: 2px 6px;
+      margin-left: 3px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .text-green { color: #15803d; }
+    .text-red { color: #dc2626; }
+    .text-yellow { color: #b45309; }
 
     @media (max-width: 768px) {
       flex-direction: column;
@@ -5635,8 +5646,14 @@ export default defineComponent({
       background: #1c212b;
       color: #e2e8f0;
 
+      .text-green,
+      .text-red,
+      .text-yellow {
+        background: var(--background-color);
+      }
+
       .text-green { color: #4ade80; }
-      .text-red { color: #f87171; }
+      .text-red { color: #ff6b6b; }
       .text-yellow { color: #fbbf24; }
     }
 
@@ -5658,6 +5675,18 @@ export default defineComponent({
 
       .bot-card__body {
         .pos-row--main {
+          .pos-side {
+            &--long {
+              background: #15803d;
+              color: #ffffff;
+            }
+
+            &--short {
+              background: #dc2626;
+              color: #ffffff;
+            }
+          }
+
           .pos-symbol {
             background: #262d3a;
             color: #f1f5f9;
