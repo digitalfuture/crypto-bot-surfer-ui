@@ -14,6 +14,14 @@ const { title } = Astro.props;
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem("crypto_bot_theme");
+          document.documentElement.dataset.theme = saved === "dark" ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>
@@ -156,14 +164,23 @@ const { title } = Astro.props;
 <style is:global lang="scss">
   :root {
     --background-color: antiquewhite;
+    --text-color: dimgray;
     --total-line-color: dimgray;
     --green-color: green;
     --red-color: red;
     --ui-font-size: 12px;
   }
 
+  :root[data-theme="dark"] {
+    --background-color: #111418;
+    --text-color: #cbd5e1;
+    --total-line-color: #64748b;
+    --green-color: #22c55e;
+    --red-color: #f87171;
+  }
+
   html {
-    color: dimgray;
+    color: var(--text-color);
     background-color: var(--background-color);
     font-size: var(--ui-font-size);
     overflow-x: hidden;

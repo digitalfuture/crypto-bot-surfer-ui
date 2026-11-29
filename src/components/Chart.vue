@@ -112,7 +112,7 @@
                   </span>
                   <span class="pos-symbol">{{ pos.symbol }}</span>
                 </div>
-                <span class="pos-entry-price" style="font-size: var(--ui-font-size); font-weight: bold; color: #4b5563;">
+                <span class="pos-entry-price">
                   @{{ formatTarget(pos.entryPrice) }}
                 </span>
               </div>
@@ -333,18 +333,59 @@
       </div>
     </div>
 
-    <!-- Top Right: Fullscreen Toggle Button -->
-    <div
-      class="top-bar-right"
-      :style="{ visibility: isMonitorView ? 'hidden' : 'visible', pointerEvents: isMonitorView ? 'none' : 'auto' }"
-    >
-      <img
-        :src="isFullScreen ? '/icons/collapse.svg' : '/icons/expand.svg'"
-        alt="DNATRADE"
+    <!-- Top Right: Theme & Fullscreen Toggle Buttons -->
+    <div class="top-bar-right">
+      <button
+        type="button"
+        class="theme-toggle-btn cursor-pointer"
+        @click.stop.prevent="toggleTheme"
+        :title="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
+        :aria-label="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
+      >
+        <svg
+          v-if="isDarkTheme"
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+        </svg>
+        <svg
+          v-else
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <span class="theme-toggle-label">{{ isDarkTheme ? 'LIGHT' : 'DARK' }}</span>
+      </button>
+      <button
+        v-show="!isMonitorView"
+        type="button"
         class="full-screen-button cursor-pointer"
         @click="isFullScreen = !isFullScreen"
         :title="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
-      />
+        :aria-label="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
+      >
+        <img
+          :src="isFullScreen ? '/icons/collapse.svg' : '/icons/expand.svg'"
+          alt="DNATRADE"
+          class="full-screen-icon"
+          draggable="false"
+        />
+      </button>
     </div>
 
     <!-- Floating Draggable Time-Window Scrubber -->
@@ -786,6 +827,9 @@ export default defineComponent({
   data() {
     return {
       isLoading: true as boolean,
+      isDarkTheme:
+        (typeof document !== "undefined" &&
+          document.documentElement.dataset.theme === "dark") as boolean,
       serverLines: [] as IServerLine[],
       refreshInterval: null as ReturnType<typeof setInterval> | null,
       lineWidth: 2.5,
@@ -845,6 +889,25 @@ export default defineComponent({
       isCoinFilterOpen: false as boolean,
       coinFilterSearch: "" as string,
       excludedCoins: new Set<string>(),
+
+      darkColors: [
+        "#e05260",
+        "#f59e0b",
+        "#3b82f6",
+        "#d97706",
+        "#10b981",
+        "#a855f7",
+        "#ea580c",
+        "#06b6d4",
+        "#8b5cf6",
+        "#fb7185",
+        "#14b8a6",
+        "#60a5fa",
+        "#ec4899",
+        "#84cc16",
+        "#eab308",
+        "#c084fc",
+      ],
 
       colors: [
         "maroon",
@@ -2035,7 +2098,7 @@ export default defineComponent({
                       snapped,
                       primaryList,
                       "PORTFOLIO (Mark-to-Market)",
-                      totalLineColor || "#3b82f6"
+                      self.getThemeTotalLineColor() || "#3b82f6"
                     );
                     const totalPt = findNearestByTime(self.linesDataTotal, snapped.time);
                     nextAnchor = {
@@ -2093,11 +2156,17 @@ export default defineComponent({
         },
       });
 
+      const activeTotalColor = this.getThemeTotalLineColor();
+      const axisStroke = this.isDarkTheme ? "#94a3b8" : "dimgray";
+      const gridStroke = this.isDarkTheme
+        ? "rgba(148, 163, 184, 0.14)"
+        : "rgba(105, 105, 105, 0.12)";
+
       const uSeries: uPlot.Series[] = [
         {},
         {
           label: "PORTFOLIO",
-          stroke: totalLineColor,
+          stroke: activeTotalColor,
           width: this.lineWidth,
           show: this.isTotalLineShown(),
           spanGaps: true,
@@ -2155,16 +2224,16 @@ export default defineComponent({
             size: 44,
             gap: 4,
             font: "12px Arial",
-            stroke: "dimgray",
-            grid: { stroke: "rgba(105, 105, 105, 0.12)", width: 1 },
+            stroke: axisStroke,
+            grid: { stroke: gridStroke, width: 1 },
             ticks: { show: false },
           },
           {
             side: 1,
             size: 78,
             font: "12px Arial",
-            stroke: "dimgray",
-            grid: { stroke: "rgba(105, 105, 105, 0.12)", width: 1 },
+            stroke: axisStroke,
+            grid: { stroke: gridStroke, width: 1 },
             ticks: { show: false },
             values: (_u, vals) => vals.map((v) => (v == null ? "" : self.formatProfit(v))),
           },
@@ -2829,6 +2898,7 @@ export default defineComponent({
               validLines.push({
                 ...l,
                 name: norm,
+                color: this.getColor(validLines.length),
                 disabled: true,
               });
             }
@@ -3493,13 +3563,40 @@ export default defineComponent({
       uChart?.redraw(false);
     },
 
-    //// Colors
+    //// Colors & Theme
     getColor(index: number): string {
-      if (index < this.colors.length) {
-        return this.colors[index];
+      const palette = this.isDarkTheme ? this.darkColors : this.colors;
+      if (index < palette.length) {
+        return palette[index];
       }
 
-      return this.colors[index % this.colors.length];
+      return palette[index % palette.length];
+    },
+
+    getThemeTotalLineColor(): string {
+      return this.isDarkTheme ? "#64748b" : totalLineColor;
+    },
+
+    toggleTheme(): void {
+      this.isDarkTheme = !this.isDarkTheme;
+      const nextTheme = this.isDarkTheme ? "dark" : "light";
+      try {
+        if (typeof document !== "undefined") {
+          document.documentElement.dataset.theme = nextTheme;
+        }
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.setItem("crypto_bot_theme", nextTheme);
+        }
+      } catch (e) {}
+
+      // Refresh line palette to ensure crisp legibility in the active theme
+      this.lines.forEach((line, idx) => {
+        line.color = this.getColor(idx);
+      });
+
+      if (!this.isLoading && this.lines.length > 0 && !this.isMonitorView) {
+        this.initChart(true);
+      }
     },
 
     //// API
@@ -4255,7 +4352,42 @@ export default defineComponent({
   right: 10px;
   display: flex;
   align-items: center;
+  gap: 6px;
   z-index: 9999;
+
+  .theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 25px;
+    padding: 0 8px;
+    background: rgba(0, 0, 0, 0.05);
+    color: #374151;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: var(--ui-font-size);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    line-height: 1;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle-label {
+      white-space: nowrap;
+    }
+  }
 
   .full-screen-button {
     width: 25px;
@@ -4266,15 +4398,38 @@ export default defineComponent({
     border-radius: 0;
     box-shadow: none;
     box-sizing: border-box;
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     cursor: pointer;
     user-select: none;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .full-screen-icon {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
   }
 
   @media (max-width: 768px) {
     top: 6px;
     right: 8px;
+    gap: 4px;
+
+    .theme-toggle-btn {
+      height: 24px;
+      padding: 0 6px;
+
+      .theme-toggle-label {
+        display: none;
+      }
+    }
 
     .full-screen-button {
       width: 24px;
@@ -4904,6 +5059,12 @@ export default defineComponent({
             background: #f0ebe1;
             padding: 2px 7px;
           }
+
+          .pos-entry-price {
+            font-size: var(--ui-font-size);
+            font-weight: 700;
+            color: #4b5563;
+          }
         }
 
         .pos-details-grid {
@@ -5189,6 +5350,425 @@ export default defineComponent({
 
       &:hover {
         background: #1d4ed8;
+      }
+    }
+  }
+}
+
+// ==========================================
+// Dark Theme Overrides (Flat DNA TRADE style)
+// ==========================================
+:root[data-theme="dark"] {
+  .top-bar-menu {
+    .system-status-btn {
+      background: #2a313d;
+      color: #f1f5f9;
+
+      &--active {
+        background: #3b4659;
+        color: #ffffff;
+      }
+
+      .status-btn-badge {
+        background: var(--background-color);
+        color: #cbd5e1;
+      }
+    }
+
+    .live-toggle-container {
+      background: rgba(255, 255, 255, 0.07);
+
+      .live-toggle-dot {
+        background: #94a3b8;
+
+        &--active {
+          background: var(--green-color);
+        }
+      }
+
+      .live-toggle-badge {
+        color: #cbd5e1;
+      }
+
+      &.live-toggle--active {
+        background: rgba(34, 197, 94, 0.16);
+
+        .live-toggle-badge {
+          color: #4ade80;
+        }
+      }
+    }
+
+    .use-commission-container {
+      background: rgba(255, 255, 255, 0.07);
+
+      .use-commission-button {
+        filter: invert(0.86);
+      }
+
+      .use-commission-badge {
+        color: #4ade80;
+      }
+
+      &.use-commission--off {
+        background: rgba(248, 113, 113, 0.16);
+
+        .use-commission-badge {
+          color: #f87171;
+        }
+      }
+    }
+
+    .calc-mode-container {
+      background: rgba(34, 197, 94, 0.16);
+
+      .calc-mode-button {
+        filter: invert(0.86);
+      }
+
+      .calc-mode-badge {
+        color: #4ade80;
+      }
+
+      &.calc-mode--off {
+        background: rgba(248, 113, 113, 0.16);
+
+        .calc-mode-badge {
+          color: #f87171;
+        }
+      }
+    }
+
+    .leverage-selector {
+      background: rgba(255, 255, 255, 0.07);
+
+      .leverage-label {
+        color: #94a3b8;
+      }
+
+      .leverage-btn {
+        color: #cbd5e1;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.12);
+        }
+
+        &.leverage-btn--active {
+          background: #cbd5e1;
+          color: #111418;
+        }
+      }
+    }
+
+    .live-account-badge {
+      background: rgba(34, 197, 94, 0.14);
+
+      .live-account-dot {
+        background: #22c55e;
+      }
+
+      .live-account-balance {
+        color: #4ade80;
+      }
+
+      .live-account-lev {
+        color: #f1f5f9;
+      }
+
+      .live-account-gross {
+        color: #94a3b8;
+      }
+    }
+
+    .coin-filter-container {
+      background: rgba(255, 255, 255, 0.07);
+
+      .coin-filter-badge {
+        color: #cbd5e1;
+      }
+
+      &.coin-filter--filtered {
+        background: rgba(249, 115, 22, 0.2);
+
+        .coin-filter-badge {
+          color: #fb923c;
+        }
+      }
+    }
+  }
+
+  .top-bar-right {
+    .theme-toggle-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+        color: #f8fafc;
+      }
+    }
+
+    .full-screen-button {
+      background: rgba(255, 255, 255, 0.07);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .full-screen-icon {
+        filter: invert(0.86);
+      }
+    }
+  }
+
+  .top-progress-bar {
+    background: rgba(148, 163, 184, 0.15);
+  }
+
+  .top-progress-bar__fill {
+    background: #22c55e;
+  }
+
+  .busy-overlay {
+    background: rgba(11, 14, 18, 0.65);
+  }
+
+  .busy-badge {
+    background: #1e242d;
+    color: #f1f5f9;
+  }
+
+  .loader-container .loader {
+    :nth-child(1) {
+      color: #2a313c;
+    }
+
+    :nth-child(2) {
+      color: #475569;
+    }
+
+    .icon {
+      filter: grayscale(1) brightness(0.7);
+    }
+  }
+
+  .timeline-preset-btn {
+    background: rgba(255, 255, 255, 0.07);
+    color: #94a3b8;
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+    }
+
+    &--active {
+      background: #64748b;
+      color: #ffffff;
+
+      &:hover:not(:disabled) {
+        background: #475569;
+        color: #ffffff;
+      }
+    }
+
+    &--disabled,
+    &:disabled {
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(148, 163, 184, 0.45);
+    }
+  }
+
+  .timeline-track {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .timeline-year-tick {
+    color: rgba(148, 163, 184, 0.65);
+  }
+
+  .timeline-window {
+    background: rgba(148, 163, 184, 0.22);
+
+    &:hover {
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    &--dragging {
+      background: rgba(148, 163, 184, 0.36);
+    }
+  }
+
+  .timeline-handle {
+    background: rgba(148, 163, 184, 0.6);
+
+    &:hover {
+      background: #e2e8f0;
+    }
+  }
+
+  .timeline-readout,
+  .timeline-dd {
+    color: #94a3b8;
+  }
+
+  .timeline-dates {
+    color: #e2e8f0;
+  }
+
+  .line--disabled {
+    background-color: #262c36 !important;
+  }
+
+  .line__details .line__max-dd strong {
+    color: var(--red-color);
+  }
+
+  .uplot .u-cursor-x,
+  .uplot .u-cursor-y {
+    border-color: rgba(203, 213, 225, 0.42) !important;
+  }
+
+  .monitor-view {
+    color: #cbd5e1;
+
+    .monitor-summary-bar {
+      background: #1c212b;
+      color: #e2e8f0;
+    }
+
+    .monitor-bots-grid .bot-card {
+      background: #181c24;
+
+      .bot-card__header {
+        background: #1e232d;
+
+        .bot-card__name {
+          background: #262d3a;
+          color: #f1f5f9;
+        }
+
+        .bot-card__pnl {
+          background: #262d3a;
+        }
+      }
+
+      .bot-card__body {
+        .pos-row--main {
+          .pos-symbol {
+            background: #262d3a;
+            color: #f1f5f9;
+          }
+
+          .pos-entry-price {
+            color: #94a3b8;
+          }
+        }
+
+        .pos-details-grid .detail-row {
+          background: #1e232d;
+
+          .detail-label {
+            color: #94a3b8;
+          }
+
+          .detail-val {
+            color: #f1f5f9;
+          }
+        }
+
+        .bot-card__scanning {
+          color: #64748b;
+        }
+      }
+
+      .bot-card__footer {
+        background: #1e232d;
+        color: #94a3b8;
+      }
+    }
+  }
+
+  .coin-modal-overlay {
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  .coin-modal {
+    background: #181c24;
+
+    .coin-modal-header,
+    .coin-modal-footer {
+      background: #1e232d;
+    }
+
+    .coin-modal-header {
+      .coin-modal-title {
+        color: #f1f5f9;
+
+        .coin-modal-subtitle {
+          color: #94a3b8;
+        }
+      }
+
+      .coin-modal-close {
+        color: #94a3b8;
+
+        &:hover {
+          color: #f1f5f9;
+        }
+      }
+    }
+
+    .coin-modal-search-row {
+      .coin-modal-search {
+        background: #262d3a;
+        color: #f1f5f9;
+
+        &:focus {
+          background: #2e3748;
+        }
+      }
+
+      .coin-btn-action {
+        background: #262d3a;
+        color: #e2e8f0;
+
+        &:hover {
+          background: #333d50;
+        }
+      }
+    }
+
+    .coin-modal-list {
+      .coin-modal-item {
+        &:hover {
+          background: #1f2530;
+        }
+
+        &.coin-modal-item--excluded {
+          background: rgba(248, 113, 113, 0.1);
+        }
+
+        .coin-name {
+          color: #f1f5f9;
+        }
+
+        .coin-trades-count {
+          color: #94a3b8;
+        }
+
+        .coin-pnl-badge {
+          &.coin-pnl--positive {
+            color: #4ade80;
+          }
+
+          &.coin-pnl--negative {
+            color: #f87171;
+          }
+        }
+      }
+
+      .coin-empty-search {
+        color: #64748b;
       }
     }
   }
