@@ -4905,9 +4905,9 @@ export default defineComponent({
     margin-bottom: 8px;
     flex-shrink: 0;
 
-    .text-green { color: var(--green-color); }
-    .text-red { color: var(--red-color); }
-    .text-yellow { color: #d97706; }
+    .text-green { color: #86efac; }
+    .text-red { color: #fecaca; }
+    .text-yellow { color: #fde047; }
 
     @media (max-width: 768px) {
       flex-direction: column;
@@ -5634,6 +5634,10 @@ export default defineComponent({
     .monitor-summary-bar {
       background: #1c212b;
       color: #e2e8f0;
+
+      .text-green { color: #4ade80; }
+      .text-red { color: #f87171; }
+      .text-yellow { color: #fbbf24; }
     }
 
     .monitor-bots-grid .bot-card {
