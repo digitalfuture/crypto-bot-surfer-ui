@@ -297,6 +297,7 @@ export const GET: APIRoute = async () => {
     const order = [
       "trend-mtf-v2",
       "lsma-mtf",
+      "carry-lowvol",
       "vrev-mtf",
       "trend-mtf-live",
       "trend-mtf",

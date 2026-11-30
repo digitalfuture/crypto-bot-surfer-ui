@@ -3793,6 +3793,7 @@ export default defineComponent({
         "trend-mtf-live": "SUPERTREND + MOMENTUM — REAL",
         "trend-mtf": "SUPERTREND + MOMENTUM — MODEL (1x)",
         "lsma-mtf": "LINEAR REGRESSION",
+        "carry-lowvol": "CARRY + LOW-VOL (21D)",
         "vrev-mtf": "RANGE REVERSAL",
         "trend-mtf-smartlab": "SMARTLAB TREND",
       };
@@ -3811,6 +3812,7 @@ export default defineComponent({
         "trend-mtf-live": "Real Binance Futures Account Equity (actual fills, fees & funding)",
         "trend-mtf": "Internal 1x Strategy Model (SuperTrend 4h/8h/12h/1d + XSM + Contrarian 14d Sizer)",
         "lsma-mtf": "Dual Linear Regression 14/50 Crossover (4h/8h/12h/1d)",
+        "carry-lowvol": "Market-Neutral Carry + Low-Volatility 21d (Top-20, 4L/4S weekly, 15% stop)",
         "vrev-mtf": "2-Line Sequential Regression V-Reversal in Range, ADX <= 22 (4h/8h/12h/1d)",
         "trend-mtf-smartlab": "SmartLab Multi-Timeframe Trend",
       };
