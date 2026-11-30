@@ -465,7 +465,7 @@
       <div
         class="total info line clip-right cursor-pointer"
         :class="{
-          'total--disabled': !isLineTotalVisible && linesEnabled.length !== 1,
+          'total--disabled': !isTotalLineShown(),
         }"
         @click="updateLineTotalVisibility"
         :title="
@@ -1546,7 +1546,9 @@ export default defineComponent({
     },
 
     isTotalLineShown(): boolean {
-      return this.isLineTotalVisible && this.linesEnabled.length !== 1;
+      if (this.linesEnabled.length === 0) return true;
+      if (this.linesEnabled.length === 1) return false;
+      return this.isLineTotalVisible;
     },
 
     async initChart(preserveWindow = false): Promise<void> {
@@ -2984,6 +2986,12 @@ export default defineComponent({
     },
 
     updateLineTotalVisibility(): void {
+      if (this.linesEnabled.length === 0) {
+        // When no individual line is selected, the total line stays visible
+        this.isLineTotalVisible = true;
+        return;
+      }
+
       if (this.linesEnabled.length === 1) {
         // Exiting solo mode: return to Total Line view
         this.lines.forEach((l) => {
@@ -3386,8 +3394,18 @@ export default defineComponent({
       const line = this.lines[index];
       if (!line) return;
 
+      const wasTotalOnly = this.linesEnabled.length === 0;
       // Fast toggle in-place (< 1ms in uPlot)
       line.disabled = !line.disabled;
+
+      if (this.linesEnabled.length === 0) {
+        // No individual lines selected -> fall back to total line
+        this.isLineTotalVisible = true;
+      } else if (wasTotalOnly) {
+        // Leaving default total-only view -> hide total line unless explicitly toggled back on
+        this.isLineTotalVisible = false;
+      }
+
       this.syncUPlotSeriesVisibility();
       this.updateLineTotal();
       this.refreshMarks();
@@ -3409,6 +3427,7 @@ export default defineComponent({
           l.disabled = i !== index;
         });
       }
+      this.isLineTotalVisible = this.linesEnabled.length === 0;
 
       this.syncUPlotSeriesVisibility();
       this.updateLineTotal();
@@ -3441,6 +3460,7 @@ export default defineComponent({
       this.lines.forEach((l, i) => {
         l.disabled = i !== targetIndex;
       });
+      this.isLineTotalVisible = false;
 
       // 3. Ensure chart container is rendered in DOM and has positive dimensions
       await this.$nextTick();
