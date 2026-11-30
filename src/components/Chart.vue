@@ -333,23 +333,8 @@
       </div>
     </div>
 
-    <!-- Top Right: Fullscreen (top) & Theme (below) Toggle Buttons -->
+    <!-- Top Right: Theme & Fullscreen Toggle Buttons (opaque backing over axis) -->
     <div class="top-bar-right">
-      <button
-        v-show="!isMonitorView"
-        type="button"
-        class="full-screen-button cursor-pointer"
-        @click="isFullScreen = !isFullScreen"
-        :title="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
-        :aria-label="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
-      >
-        <img
-          :src="isFullScreen ? '/icons/collapse.svg' : '/icons/expand.svg'"
-          alt="DNATRADE"
-          class="full-screen-icon"
-          draggable="false"
-        />
-      </button>
       <button
         type="button"
         class="theme-toggle-btn cursor-pointer"
@@ -384,6 +369,21 @@
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
         </svg>
+      </button>
+      <button
+        v-show="!isMonitorView"
+        type="button"
+        class="full-screen-button cursor-pointer"
+        @click="isFullScreen = !isFullScreen"
+        :title="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
+        :aria-label="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
+      >
+        <img
+          :src="isFullScreen ? '/icons/collapse.svg' : '/icons/expand.svg'"
+          alt="DNATRADE"
+          class="full-screen-icon"
+          draggable="false"
+        />
       </button>
     </div>
 
@@ -4381,12 +4381,14 @@ export default defineComponent({
 
 .top-bar-right {
   position: absolute;
-  top: 7px;
-  right: 10px;
+  top: 5px;
+  right: 8px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: row;
+  align-items: center;
   gap: 4px;
+  padding: 2px;
+  background: var(--background-color);
   z-index: 9999;
 
   .theme-toggle-btn {
@@ -4396,7 +4398,7 @@ export default defineComponent({
     width: 25px;
     height: 25px;
     padding: 0;
-    background: rgba(0, 0, 0, 0.05);
+    background: #ece0ce;
     color: #374151;
     border: none;
     border-radius: 0;
@@ -4408,7 +4410,7 @@ export default defineComponent({
     user-select: none;
 
     &:hover {
-      background: rgba(0, 0, 0, 0.1);
+      background: #dfd0bb;
     }
 
     svg {
@@ -4421,7 +4423,7 @@ export default defineComponent({
     width: 25px;
     height: 25px;
     padding: 3px;
-    background: rgba(0, 0, 0, 0.05);
+    background: #ece0ce;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -4434,7 +4436,7 @@ export default defineComponent({
     user-select: none;
 
     &:hover {
-      background: rgba(0, 0, 0, 0.1);
+      background: #dfd0bb;
     }
 
     .full-screen-icon {
@@ -4446,8 +4448,8 @@ export default defineComponent({
   }
 
   @media (max-width: 768px) {
-    top: 6px;
-    right: 8px;
+    top: 4px;
+    right: 6px;
     gap: 4px;
 
     .theme-toggle-btn {
@@ -5533,21 +5535,23 @@ export default defineComponent({
   }
 
   .top-bar-right {
+    background: var(--background-color);
+
     .theme-toggle-btn {
-      background: rgba(255, 255, 255, 0.07);
+      background: #1f242c;
       color: #cbd5e1;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.14);
+        background: #2b323d;
         color: #f8fafc;
       }
     }
 
     .full-screen-button {
-      background: rgba(255, 255, 255, 0.07);
+      background: #1f242c;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.14);
+        background: #2b323d;
       }
 
       .full-screen-icon {
