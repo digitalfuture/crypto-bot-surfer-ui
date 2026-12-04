@@ -339,8 +339,8 @@
         type="button"
         class="theme-toggle-btn cursor-pointer"
         @click.stop.prevent="toggleTheme"
-        :title="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
-        :aria-label="isDarkTheme ? 'Theme: DARK — Click to switch to Light' : 'Theme: LIGHT — Click to switch to Dark'"
+        :title="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
+        :aria-label="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
       >
         <svg
           v-if="isDarkTheme"
@@ -353,7 +353,8 @@
           stroke-linecap="square"
           aria-hidden="true"
         >
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
         </svg>
         <svg
           v-else
@@ -366,8 +367,7 @@
           stroke-linecap="square"
           aria-hidden="true"
         >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         </svg>
       </button>
       <button
@@ -4145,7 +4145,7 @@ export default defineComponent({
     }
 
     &.live-toggle--active {
-      background: rgba(102, 128, 11, 0.14);
+      background: #eaebd0;
 
       .live-toggle-badge {
         color: #66800b;
@@ -4161,7 +4161,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 6px 0 4px;
     border-radius: 0;
-    background: #f2f0e5;
+    background: #eaebd0;
     border: none;
     flex-shrink: 0;
     cursor: pointer;
@@ -4184,7 +4184,7 @@ export default defineComponent({
     }
 
     &.use-commission--off {
-      background: rgba(175, 48, 41, 0.12);
+      background: #f5e3d8;
 
       .use-commission-badge {
         color: #af3029;
@@ -4200,7 +4200,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 6px 0 4px;
     border-radius: 0;
-    background: rgba(102, 128, 11, 0.14);
+    background: #eaebd0;
     border: none;
     flex-shrink: 0;
     cursor: pointer;
@@ -4224,7 +4224,7 @@ export default defineComponent({
     }
 
     &.calc-mode--off {
-      background: rgba(175, 48, 41, 0.12);
+      background: #f5e3d8;
 
       .calc-mode-badge {
         color: #af3029;
@@ -4234,7 +4234,7 @@ export default defineComponent({
 
   .control--locked {
     cursor: default !important;
-    opacity: 0.78;
+    opacity: 1;
   }
 
   .leverage-selector {
@@ -4284,7 +4284,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 8px;
     border: none;
-    background: rgba(102, 128, 11, 0.14);
+    background: #eaebd0;
     flex-shrink: 0;
     user-select: none;
     white-space: nowrap;
@@ -4813,7 +4813,7 @@ export default defineComponent({
     }
 
     strong {
-      color: #ef4444;
+      color: var(--red-color);
       font-weight: 700;
     }
   }
@@ -4829,7 +4829,7 @@ export default defineComponent({
     width: 15px;
     height: 15px;
     border-radius: 50%;
-    border: none;
+    border: 1.5px solid var(--background-color);
     background-color: var(--background-color);
 
     &--red {
@@ -5193,7 +5193,7 @@ export default defineComponent({
     }
 
     &.coin-filter--filtered {
-      background: rgba(188, 82, 21, 0.14);
+      background: #f6e5d1;
 
       .coin-filter-badge {
         color: #bc5215;
@@ -5440,7 +5440,7 @@ export default defineComponent({
       }
 
       &.live-toggle--active {
-        background: rgba(158, 206, 106, 0.16);
+        background: #2d3530;
 
         .live-toggle-badge {
           color: #9ece6a;
@@ -5449,7 +5449,7 @@ export default defineComponent({
     }
 
     .use-commission-container {
-      background: #24283b;
+      background: #2d3530;
 
       .use-commission-button {
         filter: invert(0.84) sepia(0.15) hue-rotate(190deg);
@@ -5460,7 +5460,7 @@ export default defineComponent({
       }
 
       &.use-commission--off {
-        background: rgba(247, 118, 142, 0.16);
+        background: #3b2835;
 
         .use-commission-badge {
           color: #f7768e;
@@ -5469,7 +5469,7 @@ export default defineComponent({
     }
 
     .calc-mode-container {
-      background: rgba(158, 206, 106, 0.16);
+      background: #2d3530;
 
       .calc-mode-button {
         filter: invert(0.84) sepia(0.15) hue-rotate(190deg);
@@ -5480,7 +5480,7 @@ export default defineComponent({
       }
 
       &.calc-mode--off {
-        background: rgba(247, 118, 142, 0.16);
+        background: #3b2835;
 
         .calc-mode-badge {
           color: #f7768e;
@@ -5510,7 +5510,7 @@ export default defineComponent({
     }
 
     .live-account-badge {
-      background: rgba(158, 206, 106, 0.14);
+      background: #2d3530;
 
       .live-account-dot {
         background: #9ece6a;
@@ -5537,7 +5537,7 @@ export default defineComponent({
       }
 
       &.coin-filter--filtered {
-        background: rgba(224, 175, 104, 0.2);
+        background: #3d3531;
 
         .coin-filter-badge {
           color: #e0af68;
