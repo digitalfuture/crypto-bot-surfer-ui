@@ -4126,9 +4126,11 @@ export default defineComponent({
     cursor: pointer;
 
     .live-toggle-dot {
-      width: 7px;
-      height: 7px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
+      border: 1.5px solid #fffcf0;
+      box-sizing: border-box;
       background: #878580;
       box-shadow: none;
       flex-shrink: 0;
@@ -4297,8 +4299,11 @@ export default defineComponent({
     white-space: nowrap;
 
     .live-account-dot {
-      width: 6px;
-      height: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid #fffcf0;
+      box-sizing: border-box;
       background: #66800b;
       flex-shrink: 0;
     }
@@ -5465,6 +5470,7 @@ export default defineComponent({
       background: #24283b;
 
       .live-toggle-dot {
+        border-color: #ffffff;
         background: #565f89;
 
         &--active {
@@ -5550,6 +5556,7 @@ export default defineComponent({
       background: #2d3530;
 
       .live-account-dot {
+        border-color: #ffffff;
         background: #9ece6a;
       }
 
