@@ -886,6 +886,29 @@ export default defineComponent({
       coinFilterSearch: "" as string,
       excludedCoins: new Set<string>(),
 
+      darkColors: [
+        "#f7768e", // Tokyo Rose (hero / Trend MTF)
+        "#ff9e64", // Tokyo Orange (Carry + Low-Vol)
+        "#7aa2f7", // Tokyo Blue
+        "#e0af68", // Tokyo Amber / Gold
+        "#9ece6a", // Tokyo Green
+        "#bb9af7", // Tokyo Purple
+        "#2ac3de", // Tokyo Sky Cyan
+        "#73daca", // Tokyo Teal / Mint
+        "#ff757f", // Tokyo Coral Pink
+        "#c3e88d", // Tokyo Lime
+        "#7dcfff", // Tokyo Ice Cyan
+        "#c099ff", // Tokyo Lavender
+        "#ffc777", // Tokyo Warm Yellow
+        "#4fd6be", // Tokyo Aqua
+        "#82aaff", // Tokyo Periwinkle
+        "#fca7ea", // Tokyo Soft Magenta
+        "#ff966c", // Tokyo Peach
+        "#89ddff", // Tokyo Electric Sky
+        "#a9b1d6", // Tokyo Silver
+        "#b4f9f8", // Tokyo Pale Mint
+      ],
+
       colors: [
         "maroon",
         "orange",
@@ -1736,14 +1759,14 @@ export default defineComponent({
                     ctx.globalAlpha = 0.24;
                     ctx.fill();
 
-                    // Solid colored core dot with crisp white contrast ring
+                    // Solid colored core dot with crisp theme background ring
                     ctx.globalAlpha = 1;
                     ctx.beginPath();
                     ctx.arc(x, y, 4.5 * dpr, 0, Math.PI * 2);
                     ctx.fillStyle = uAnchorPoint.color;
                     ctx.fill();
                     ctx.lineWidth = 2 * dpr;
-                    ctx.strokeStyle = "#ffffff";
+                    ctx.strokeStyle = self.isDarkTheme ? "#1a1b26" : "#fffcf0";
                     ctx.stroke();
                     ctx.restore();
                   }
@@ -1782,7 +1805,7 @@ export default defineComponent({
                 const xPill = left + width + 2 * dpr;
                 ctx.fillStyle = bg;
                 ctx.fillRect(xPill, yPx - pillH / 2, pillW, pillH);
-                ctx.fillStyle = "#ffffff";
+                ctx.fillStyle = self.getContrastTextColor(bg);
                 ctx.fillText(text, xPill + padX, yPx);
               }
               ctx.restore();
@@ -2122,7 +2145,8 @@ export default defineComponent({
                         const actionHtml = r.action
                           ? ` <span class="ann-action">${esc(r.action)}</span>`
                           : "";
-                        return `<tr><td class="ann-side ${sideClass}">${esc(r.label)}${actionHtml}</td><td class="ann-token" style="background:${color}">${esc(r.token)}</td><td class="ann-price" style="background:${color}">${esc(r.price)}</td></tr>`;
+                        const annTextColor = self.getContrastTextColor(color);
+                        return `<tr><td class="ann-side ${sideClass}">${esc(r.label)}${actionHtml}</td><td class="ann-token" style="background:${color};color:${annTextColor}">${esc(r.token)}</td><td class="ann-price" style="background:${color};color:${annTextColor}">${esc(r.price)}</td></tr>`;
                       })
                       .join("");
                   }
@@ -3603,12 +3627,30 @@ export default defineComponent({
 
     //// Colors & Theme
     getColor(index: number): string {
-      const palette = this.colors;
+      const palette = this.isDarkTheme ? this.darkColors : this.colors;
       if (index < palette.length) {
         return palette[index];
       }
 
       return palette[index % palette.length];
+    },
+
+    getContrastTextColor(color: string): string {
+      if (!this.isDarkTheme) return "#ffffff";
+      const m = /^#([0-9a-f]{6})$/i.exec(String(color || "").trim());
+      if (!m) return "#ffffff";
+      const r = parseInt(m[1].slice(0, 2), 16);
+      const g = parseInt(m[1].slice(2, 4), 16);
+      const b = parseInt(m[1].slice(4, 6), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 135 ? "#1a1b26" : "#ffffff";
+    },
+
+    applyThemeLineColors(): void {
+      if (!this.lines || this.lines.length === 0) return;
+      this.lines.forEach((l: ILine, idx: number) => {
+        l.color = this.getColor(idx);
+      });
     },
 
     getThemeTotalLineColor(): string {
@@ -3626,6 +3668,8 @@ export default defineComponent({
           window.localStorage.setItem("crypto_bot_theme", nextTheme);
         }
       } catch (e) {}
+
+      this.applyThemeLineColors();
 
       if (!this.isLoading && this.lines.length > 0 && !this.isMonitorView) {
         this.initChart(true);
@@ -4129,7 +4173,7 @@ export default defineComponent({
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      border: 1.5px solid #fffcf0;
+      border: 1.5px solid var(--background-color);
       box-sizing: border-box;
       background: #878580;
       box-shadow: none;
@@ -4302,7 +4346,7 @@ export default defineComponent({
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      border: 1.5px solid #fffcf0;
+      border: 1.5px solid var(--background-color);
       box-sizing: border-box;
       background: #66800b;
       flex-shrink: 0;
@@ -4357,7 +4401,7 @@ export default defineComponent({
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      border: 1.5px solid #fffcf0;
+      border: 1.5px solid var(--background-color);
       box-sizing: border-box;
       display: inline-block;
       flex-shrink: 0;
@@ -5449,8 +5493,6 @@ export default defineComponent({
       }
 
       .status-indicator {
-        border-color: #ffffff;
-
         &--green {
           background-color: #9ece6a;
         }
@@ -5470,7 +5512,6 @@ export default defineComponent({
       background: #24283b;
 
       .live-toggle-dot {
-        border-color: #ffffff;
         background: #565f89;
 
         &--active {
@@ -5556,7 +5597,6 @@ export default defineComponent({
       background: #2d3530;
 
       .live-account-dot {
-        border-color: #ffffff;
         background: #9ece6a;
       }
 
