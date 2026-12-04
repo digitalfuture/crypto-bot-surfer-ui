@@ -173,6 +173,36 @@
           {{ !isLiveServer && excludedCoins.size > 0 ? (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' COINS' : 'COINS (' + allCoins.length + ')' }}
         </span>
       </div>
+
+      <!-- Trade Arrows Toggle -->
+      <div
+        class="arrows-toggle-container clip-right cursor-pointer"
+        :class="{ 'arrows-toggle--off': !showArrows }"
+        @click.stop.prevent="toggleArrows"
+        :title="
+          showArrows
+            ? 'Trade arrows: ON (shown on single-bot zoom <= 90d) - Click to hide'
+            : 'Trade arrows: OFF - Click to show'
+        "
+      >
+        <svg
+          class="arrows-toggle-icon"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <path d="M8 19V5M8 5L4 9M8 5L12 9" />
+          <path d="M16 5V19M16 19L12 15M16 19L20 15" />
+        </svg>
+        <span class="arrows-toggle-badge">
+          {{ showArrows ? 'ARROWS ON' : 'ARROWS OFF' }}
+        </span>
+      </div>
     </div>
 
     <!-- Top Right: Theme & Fullscreen Toggle Plaques -->
@@ -843,6 +873,7 @@ export default defineComponent({
       lineWidth: 2.5,
       isFullScreen: false as boolean,
       isLineMarked: false as boolean,
+      showArrows: true as boolean,
       useCommission: true as boolean,
       isAbsoluteMode: false as boolean,
       initialBotCapital: 100 as number,
@@ -1710,12 +1741,14 @@ export default defineComponent({
               }
 
               // 2. Trade open (outline) & close (filled) arrows when zoomed in
-              if (uArrows.length > 0) {
+              if (self.showArrows && uArrows.length > 0) {
                 const xMin = u.scales.x.min ?? -Infinity;
                 const xMax = u.scales.x.max ?? Infinity;
                 const w = 11 * dpr;
                 const h = 14 * dpr;
                 const gap = 7 * dpr;
+                const greenArrow = self.isDarkTheme ? "#9ece6a" : "#66800b";
+                const redArrow = self.isDarkTheme ? "#f7768e" : "#af3029";
                 ctx.lineWidth = 1.5 * dpr;
                 for (let i = 0; i < uArrows.length; i++) {
                   const a = uArrows[i];
@@ -1729,6 +1762,7 @@ export default defineComponent({
                   const dir = a.up ? 1 : -1;
                   const head = tip + dir * h * 0.5;
                   const base = tip + dir * h;
+                  const arrowColor = a.color === "green" ? greenArrow : redArrow;
                   ctx.beginPath();
                   ctx.moveTo(x, tip);
                   ctx.lineTo(x + w / 2, head);
@@ -1739,10 +1773,10 @@ export default defineComponent({
                   ctx.lineTo(x - w / 2, head);
                   ctx.closePath();
                   if (a.filled) {
-                    ctx.fillStyle = a.color;
+                    ctx.fillStyle = arrowColor;
                     ctx.fill();
                   } else {
-                    ctx.strokeStyle = a.color;
+                    ctx.strokeStyle = arrowColor;
                     ctx.stroke();
                   }
                 }
@@ -3073,11 +3107,24 @@ export default defineComponent({
 
     refreshMarks(): void {
       if (!uChart || this.isMonitorView) return;
-      if (this.computeZoomCondition()) {
+      if (this.showArrows && this.computeZoomCondition()) {
         this.setMarks();
       } else {
         this.clearMarks();
       }
+    },
+
+    toggleArrows(): void {
+      this.showArrows = !this.showArrows;
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.setItem(
+            "crypto_bot_show_arrows",
+            String(this.showArrows)
+          );
+        }
+      } catch (e) {}
+      this.refreshMarks();
     },
 
     getLongestTimeRange(): { from: number; to: number } {
@@ -3621,7 +3668,7 @@ export default defineComponent({
 
     // Line marks (drawn directly on uPlot canvas via drawOverlaysPlugin)
     setMarks(): void {
-      if (this.linesEnabled.length !== 1) return;
+      if (!this.showArrows || this.linesEnabled.length !== 1) return;
       const line = this.linesEnabled[0];
       const index = this.lines.indexOf(line);
       if (index === -1 || !uChart) return;
@@ -3975,6 +4022,15 @@ export default defineComponent({
           this.useCommission = false;
         } else if (savedComm === "true") {
           this.useCommission = true;
+        }
+
+        const savedArrows = window.localStorage.getItem(
+          "crypto_bot_show_arrows"
+        );
+        if (savedArrows === "false") {
+          this.showArrows = false;
+        } else if (savedArrows === "true") {
+          this.showArrows = true;
         }
 
         if (this.isLiveServer) {
@@ -4532,13 +4588,61 @@ export default defineComponent({
     }
   }
 
+  .arrows-toggle-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 26px 0 12px;
+    border-radius: 0;
+    background: #dbe0b8;
+    color: #66800b;
+    border: none;
+    flex-shrink: 0;
+    cursor: pointer;
+
+    .arrows-toggle-icon {
+      display: block;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .arrows-toggle-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
+      padding-inline: 7px;
+      background: var(--background-color);
+      font-size: var(--ui-font-size);
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      user-select: none;
+      color: #66800b;
+      pointer-events: none;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    &.arrows-toggle--off {
+      background: #f0d3c6;
+      color: #af3029;
+
+      .arrows-toggle-badge {
+        color: #af3029;
+      }
+    }
+  }
+
   @media (max-width: 768px) {
     .system-status-btn .status-view-active {
       display: none;
     }
 
     .use-commission-container .use-commission-badge,
-    .calc-mode-container .calc-mode-badge {
+    .calc-mode-container .calc-mode-badge,
+    .arrows-toggle-container .arrows-toggle-badge {
       display: none;
     }
   }
@@ -5675,6 +5779,24 @@ export default defineComponent({
 
         .coin-filter-badge {
           color: #e0af68;
+        }
+      }
+    }
+
+    .arrows-toggle-container {
+      background: #313f35;
+      color: #9ece6a;
+
+      .arrows-toggle-badge {
+        color: #9ece6a;
+      }
+
+      &.arrows-toggle--off {
+        background: #402a38;
+        color: #f7768e;
+
+        .arrows-toggle-badge {
+          color: #f7768e;
         }
       }
     }
