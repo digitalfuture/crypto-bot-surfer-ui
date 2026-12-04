@@ -388,7 +388,7 @@
 
     <!-- Floating Draggable Time-Window Scrubber -->
     <div
-      v-show="!isMonitorView && !isFullScreen && timelineBounds.span > 0"
+      v-show="!isMonitorView && timelineBounds.span > 0"
       class="timeline-scrubber"
     >
       <div class="timeline-presets">
@@ -3582,13 +3582,18 @@ export default defineComponent({
         typeof document !== "undefined"
           ? (document.querySelector(".top-bar") as HTMLElement | null)
           : null;
+      const timelineBar =
+        typeof document !== "undefined"
+          ? (document.querySelector(".timeline-scrubber") as HTMLElement | null)
+          : null;
       const topOffset =
         chartContainer && chartContainer.offsetTop > 0
           ? chartContainer.offsetTop
           : topBar
           ? topBar.offsetHeight + 1
           : 45;
-      return Math.max(200, Math.floor(window.innerHeight - topOffset));
+      const timelineH = timelineBar ? timelineBar.offsetHeight : 0;
+      return Math.max(200, Math.floor(window.innerHeight - topOffset - timelineH));
     },
 
     setupResizeListener(): void {
