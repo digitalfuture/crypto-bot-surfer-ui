@@ -12,6 +12,219 @@
     </div>
   </div>
 
+  <!-- Legend-style Top Bar (same 44px height & chamfered plaque shape as legend) -->
+  <div v-if="!isLoading && lines.length > 0" class="top-bar">
+    <div class="top-bar-menu">
+      <!-- Flat System & Bots Monitor Button / Plaque (FIRST) -->
+      <div
+        class="system-status-btn clip-right cursor-pointer"
+        :class="{ 'system-status-btn--active': isMonitorView }"
+        @click="toggleMonitorView"
+        :title="isMonitorView ? 'Switch to Chart' : 'Switch to System & Bots Monitor'"
+      >
+        <span
+          class="status-indicator"
+          :class="systemStatus.status === 'HEALTHY' ? 'status-indicator--green' : 'status-indicator--yellow'"
+        />
+        <span class="status-btn-text">
+          {{ displayBotStatusList.length }}/{{ displayBotStatusList.length }} BOTS
+        </span>
+        <span
+          v-if="activeLivePositionsCount > 0"
+          class="status-btn-badge"
+        >
+          {{ activeLivePositionsCount }} IN POS
+        </span>
+        <span v-if="isMonitorView" class="status-view-active">
+          MONITOR
+        </span>
+      </div>
+
+      <!-- Live / Full Chart Toggle Button -->
+      <div
+        v-if="!isLiveServer && liveStartTime"
+        class="live-toggle-container clip-right cursor-pointer"
+        :class="{ 'live-toggle--active': isLiveOnly }"
+        @click.stop.prevent="toggleLiveOnly"
+        :title="isLiveOnly ? 'Current: LIVE ONLY (backtest hidden). Click for FULL CHART' : 'Current: FULL CHART. Click to isolate LIVE ONLY'"
+      >
+        <span
+          class="live-toggle-dot"
+          :class="{ 'live-toggle-dot--active': isLiveOnly }"
+        />
+        <span class="live-toggle-badge">
+          {{ isLiveOnly ? 'LIVE ONLY' : 'FULL CHART' }}
+        </span>
+      </div>
+
+      <!-- Commission toggle (frozen ON on live server) -->
+      <div
+        class="use-commission-container clip-right"
+        :class="{
+          'use-commission--off': !useCommission,
+          'cursor-pointer': !isLiveServer,
+          'control--locked': isLiveServer,
+        }"
+        @click.stop.prevent="!isLiveServer && toggleCommission()"
+        :title="
+          isLiveServer
+            ? 'Live account: real exchange commissions are always included (locked)'
+            : useCommission
+            ? 'Commission: ON (Net PnL, -0.10% round-trip) - Click to disable'
+            : 'Commission: OFF (Gross PnL, no fee) - Click to enable'
+        "
+      >
+        <img
+          :src="useCommission ? '/icons/money.svg' : '/icons/money-off.svg'"
+          alt="Commission Mode"
+          class="use-commission-button"
+          draggable="false"
+        />
+        <span class="use-commission-badge">
+          {{ useCommission ? 'COMM ON' : 'COMM OFF' }}
+        </span>
+      </div>
+
+      <!-- Mode toggle (% vs $ Wallet) (frozen ON on live server) -->
+      <div
+        class="calc-mode-container clip-right"
+        :class="{
+          'calc-mode--off': !isAbsoluteMode,
+          'cursor-pointer': !isLiveServer,
+          'control--locked': isLiveServer,
+        }"
+        @click.stop.prevent="!isLiveServer && toggleCalcMode()"
+        :title="
+          isLiveServer
+            ? 'Live account: real equity compounds automatically (locked)'
+            : isAbsoluteMode
+            ? 'Reinvestment: ON (Compounding %) - Click to disable'
+            : 'Reinvestment: OFF (Simple %) - Click to enable'
+        "
+      >
+        <img
+          :src="isAbsoluteMode ? '/icons/wallet.svg' : '/icons/percent.svg'"
+          alt="Mode"
+          class="calc-mode-button"
+          draggable="false"
+        />
+        <span class="calc-mode-badge">
+          {{ isAbsoluteMode ? 'REINVEST ON' : 'REINVEST OFF' }}
+        </span>
+      </div>
+
+      <!-- Real Account Balance & Current Leverage (LIVE SERVER ONLY, no selector) -->
+      <div
+        v-if="isLiveServer && accountInfo"
+        class="live-account-badge clip-right"
+        title="Real Binance Futures account balance and active trading leverage"
+      >
+        <span class="live-account-dot" />
+        <span v-if="accountInfo.balance !== null" class="live-account-balance">
+          {{ formatUsd(accountInfo.balance) }}
+        </span>
+        <span v-if="accountInfo.leverage" class="live-account-lev">
+          LEV {{ accountInfo.leverage }}x
+        </span>
+        <span v-if="accountInfo.grossExposure !== null" class="live-account-gross">
+          EXP {{ accountInfo.grossExposure.toFixed(2) }}x
+        </span>
+      </div>
+
+      <!-- Leverage Selector (TEST / DEMO UI ONLY, default 1x = no leverage) -->
+      <div
+        v-if="!isLiveServer"
+        class="leverage-selector clip-right"
+        title="Simulated trading leverage for backtests & demo (default: 1x / no leverage)"
+      >
+        <span class="leverage-label">LEV</span>
+        <button
+          v-for="lev in leverageOptions"
+          :key="lev"
+          type="button"
+          class="leverage-btn cursor-pointer"
+          :class="{ 'leverage-btn--active': leverage === lev }"
+          @click.stop.prevent="setLeverage(lev)"
+        >
+          {{ lev }}x
+        </button>
+      </div>
+
+      <!-- Coin List / Filter Toggle (read-only view on live server, interactive filter on demo/test) -->
+      <div
+        v-if="allCoins.length > 0"
+        class="coin-filter-container clip-right cursor-pointer"
+        :class="{ 'coin-filter--filtered': !isLiveServer && excludedCoins.size > 0 }"
+        @click.stop.prevent="toggleCoinFilter"
+        :title="
+          isLiveServer
+            ? 'Traded coins (' + allCoins.length + ') - Click to view list (read-only)'
+            : excludedCoins.size > 0
+            ? 'Coins: ' + (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' active (' + excludedCoins.size + ' excluded) - Click to manage'
+            : 'Coins: all ' + allCoins.length + ' active - Click to filter'
+        "
+      >
+        <span class="coin-filter-badge">
+          {{ !isLiveServer && excludedCoins.size > 0 ? (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' COINS' : 'COINS (' + allCoins.length + ')' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Top Right: Theme & Fullscreen Toggle Plaques -->
+    <div class="top-bar-right">
+      <button
+        type="button"
+        class="theme-toggle-btn clip-right cursor-pointer"
+        @click.stop.prevent="toggleTheme"
+        :title="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
+        :aria-label="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
+      >
+        <svg
+          v-if="isDarkTheme"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+        </svg>
+        <svg
+          v-else
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+      <button
+        v-show="!isMonitorView"
+        type="button"
+        class="full-screen-button clip-right cursor-pointer"
+        @click="isFullScreen = !isFullScreen"
+        :title="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
+        :aria-label="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
+      >
+        <img
+          :src="isFullScreen ? '/icons/collapse.svg' : '/icons/expand.svg'"
+          alt="DNATRADE"
+          class="full-screen-icon"
+          draggable="false"
+        />
+      </button>
+    </div>
+  </div>
+
   <!-- Chart container: ALWAYS in DOM so createChart never fails -->
   <div
     v-show="!isLoading && lines.length > 0 && !isMonitorView"
@@ -171,217 +384,6 @@
       <table class="annotation-table">
         <tbody class="annotation--body" />
       </table>
-    </div>
-
-    <!-- Top Bar Controls -->
-    <div class="top-bar-menu">
-      <!-- Flat System & Bots Monitor Button / Plaque (FIRST) -->
-      <div
-        class="system-status-btn cursor-pointer"
-        :class="{ 'system-status-btn--active': isMonitorView }"
-        @click="toggleMonitorView"
-        :title="isMonitorView ? 'Switch to Chart' : 'Switch to System & Bots Monitor'"
-      >
-        <span
-          class="status-indicator"
-          :class="systemStatus.status === 'HEALTHY' ? 'status-indicator--green' : 'status-indicator--yellow'"
-        />
-        <span class="status-btn-text">
-          {{ displayBotStatusList.length }}/{{ displayBotStatusList.length }} BOTS
-        </span>
-        <span
-          v-if="activeLivePositionsCount > 0"
-          class="status-btn-badge"
-        >
-          {{ activeLivePositionsCount }} IN POS
-        </span>
-        <span v-if="isMonitorView" class="status-view-active">
-          • MONITOR
-        </span>
-      </div>
-
-      <!-- Live / Full Chart Toggle Button (FIXED IN TOP BAR MENU) -->
-      <div
-        v-if="!isLiveServer && liveStartTime"
-        class="live-toggle-container cursor-pointer"
-        :class="{ 'live-toggle--active': isLiveOnly }"
-        @click.stop.prevent="toggleLiveOnly"
-        :title="isLiveOnly ? 'Current: LIVE ONLY (backtest hidden). Click for FULL CHART' : 'Current: FULL CHART. Click to isolate LIVE ONLY'"
-      >
-        <span
-          class="live-toggle-dot"
-          :class="{ 'live-toggle-dot--active': isLiveOnly }"
-        />
-        <span class="live-toggle-badge">
-          {{ isLiveOnly ? 'LIVE ONLY' : 'FULL CHART' }}
-        </span>
-      </div>
-
-      <!-- Commission toggle (frozen ON on live server) -->
-      <div
-        class="use-commission-container"
-        :class="{
-          'use-commission--off': !useCommission,
-          'cursor-pointer': !isLiveServer,
-          'control--locked': isLiveServer,
-        }"
-        @click.stop.prevent="!isLiveServer && toggleCommission()"
-        :title="
-          isLiveServer
-            ? 'Live account: real exchange commissions are always included (locked)'
-            : useCommission
-            ? 'Commission: ON (Net PnL, -0.10% round-trip) - Click to disable'
-            : 'Commission: OFF (Gross PnL, no fee) - Click to enable'
-        "
-      >
-        <img
-          :src="useCommission ? '/icons/money.svg' : '/icons/money-off.svg'"
-          alt="Commission Mode"
-          class="use-commission-button"
-          draggable="false"
-        />
-        <span class="use-commission-badge">
-          {{ useCommission ? 'COMM ON' : 'COMM OFF' }}
-        </span>
-      </div>
-
-      <!-- Mode toggle (% vs $ Wallet) (frozen ON on live server) -->
-      <div
-        class="calc-mode-container"
-        :class="{
-          'calc-mode--off': !isAbsoluteMode,
-          'cursor-pointer': !isLiveServer,
-          'control--locked': isLiveServer,
-        }"
-        @click.stop.prevent="!isLiveServer && toggleCalcMode()"
-        :title="
-          isLiveServer
-            ? 'Live account: real equity compounds automatically (locked)'
-            : isAbsoluteMode
-            ? 'Reinvestment: ON (Compounding %) - Click to disable'
-            : 'Reinvestment: OFF (Simple %) - Click to enable'
-        "
-      >
-        <img
-          :src="isAbsoluteMode ? '/icons/wallet.svg' : '/icons/percent.svg'"
-          alt="Mode"
-          class="calc-mode-button"
-          draggable="false"
-        />
-        <span class="calc-mode-badge">
-          {{ isAbsoluteMode ? 'REINVEST ON' : 'REINVEST OFF' }}
-        </span>
-      </div>
-
-      <!-- Real Account Balance & Current Leverage (LIVE SERVER ONLY, no selector) -->
-      <div
-        v-if="isLiveServer && accountInfo"
-        class="live-account-badge"
-        title="Real Binance Futures account balance and active trading leverage"
-      >
-        <span class="live-account-dot" />
-        <span v-if="accountInfo.balance !== null" class="live-account-balance">
-          {{ formatUsd(accountInfo.balance) }}
-        </span>
-        <span v-if="accountInfo.leverage" class="live-account-lev">
-          LEV {{ accountInfo.leverage }}x
-        </span>
-        <span v-if="accountInfo.grossExposure !== null" class="live-account-gross">
-          EXP {{ accountInfo.grossExposure.toFixed(2) }}x
-        </span>
-      </div>
-
-      <!-- Leverage Selector (TEST / DEMO UI ONLY, default 1x = no leverage) -->
-      <div
-        v-if="!isLiveServer"
-        class="leverage-selector"
-        title="Simulated trading leverage for backtests & demo (default: 1x / no leverage)"
-      >
-        <span class="leverage-label">LEV</span>
-        <button
-          v-for="lev in leverageOptions"
-          :key="lev"
-          type="button"
-          class="leverage-btn cursor-pointer"
-          :class="{ 'leverage-btn--active': leverage === lev }"
-          @click.stop.prevent="setLeverage(lev)"
-        >
-          {{ lev }}x
-        </button>
-      </div>
-
-      <!-- Coin List / Filter Toggle (read-only view on live server, interactive filter on demo/test) -->
-      <div
-        v-if="allCoins.length > 0"
-        class="coin-filter-container cursor-pointer"
-        :class="{ 'coin-filter--filtered': !isLiveServer && excludedCoins.size > 0 }"
-        @click.stop.prevent="toggleCoinFilter"
-        :title="
-          isLiveServer
-            ? 'Traded coins (' + allCoins.length + ') - Click to view list (read-only)'
-            : excludedCoins.size > 0
-            ? 'Coins: ' + (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' active (' + excludedCoins.size + ' excluded) - Click to manage'
-            : 'Coins: all ' + allCoins.length + ' active - Click to filter'
-        "
-      >
-        <span class="coin-filter-badge">
-          {{ !isLiveServer && excludedCoins.size > 0 ? (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' COINS' : 'COINS (' + allCoins.length + ')' }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Top Right: Theme & Fullscreen Toggle Buttons (opaque backing over axis) -->
-    <div class="top-bar-right">
-      <button
-        type="button"
-        class="theme-toggle-btn cursor-pointer"
-        @click.stop.prevent="toggleTheme"
-        :title="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
-        :aria-label="isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
-      >
-        <svg
-          v-if="isDarkTheme"
-          viewBox="0 0 24 24"
-          width="15"
-          height="15"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="square"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
-        </svg>
-        <svg
-          v-else
-          viewBox="0 0 24 24"
-          width="15"
-          height="15"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="square"
-          aria-hidden="true"
-        >
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-      </button>
-      <button
-        v-show="!isMonitorView"
-        type="button"
-        class="full-screen-button cursor-pointer"
-        @click="isFullScreen = !isFullScreen"
-        :title="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
-        :aria-label="isFullScreen ? 'Exit Fullscreen' : 'Enter Fullscreen'"
-      >
-        <img
-          :src="isFullScreen ? '/icons/collapse.svg' : '/icons/expand.svg'"
-          alt="DNATRADE"
-          class="full-screen-icon"
-          draggable="false"
-        />
-      </button>
     </div>
 
     <!-- Floating Draggable Time-Window Scrubber -->
@@ -992,7 +994,13 @@ export default defineComponent({
 
   computed: {
     chartHeight(): number {
-      return this.isFullScreen ? window.innerHeight : 335;
+      if (!this.isFullScreen) return 335;
+      const topBar =
+        typeof document !== "undefined"
+          ? (document.querySelector(".top-bar") as HTMLElement | null)
+          : null;
+      const topH = topBar ? topBar.offsetHeight + 1 : 45;
+      return Math.max(200, window.innerHeight - topH);
     },
 
     portfolioEquity(): string {
@@ -2152,14 +2160,15 @@ export default defineComponent({
                   }
 
                   const isCursorOnRight = pointX > chartW / 2;
+                  const annTop = `${(chartContainer.offsetTop || 45) + 10}px`;
                   if (isCursorOnRight) {
                     annotation.style.right = "auto";
                     annotation.style.left = "12px";
-                    annotation.style.top = "50px";
+                    annotation.style.top = annTop;
                   } else {
                     annotation.style.left = "auto";
                     annotation.style.right = "84px";
-                    annotation.style.top = "50px";
+                    annotation.style.top = annTop;
                   }
                   annotation.style.display = "block";
                   uAnchorPoint = nextAnchor;
@@ -4101,77 +4110,46 @@ export default defineComponent({
   clip-path: polygon(100% 0, 100% 30px, calc(100% - 21px) 100%, 0 100%, 0 0);
 }
 
-.top-bar-menu {
-  position: absolute;
-  top: 7px;
-  left: 10px;
+.top-bar {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  z-index: 9999;
-  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin-bottom: 1px;
+  background: var(--background-color);
   font-size: var(--ui-font-size);
+  text-transform: uppercase;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-  @media (max-width: 768px) {
-    left: 8px;
-    top: 6px;
-    gap: 6px;
-    flex-wrap: nowrap;
-
-    .system-status-btn {
-      margin-left: 0;
-      font-size: var(--ui-font-size);
-      padding: 0 6px;
-      height: 24px;
-
-      .status-view-active {
-        display: none;
-      }
-    }
-
-    .live-toggle-container {
-      padding: 0 5px;
-      .live-toggle-badge {
-        font-size: var(--ui-font-size);
-      }
-    }
-
-    .use-commission-container {
-      padding: 0 4px;
-      .use-commission-badge {
-        display: none;
-      }
-    }
-
-    .calc-mode-container {
-      padding: 0 4px;
-      .calc-mode-badge {
-        display: none;
-      }
-      .calc-mode-button {
-        width: 18px;
-        height: 18px;
-      }
-    }
-  }
+.top-bar-menu {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--ui-font-size);
 
   .live-toggle-container {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 25px;
-    padding: 0 8px 0 6px;
+    gap: 8px;
+    height: 44px;
+    padding: 0 26px 0 12px;
     border-radius: 0;
-    background: #f2f0e5;
+    background: #e6e4d9;
     border: none;
     box-shadow: none;
     flex-shrink: 0;
     cursor: pointer;
 
     .live-toggle-dot {
-      width: 12px;
-      height: 12px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       border: 1.5px solid var(--background-color);
       box-sizing: border-box;
@@ -4186,18 +4164,24 @@ export default defineComponent({
     }
 
     .live-toggle-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
+      padding-inline: 7px;
+      background: var(--background-color);
       font-size: var(--ui-font-size);
       font-weight: 400;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       user-select: none;
-      line-height: 1;
       color: #100f0f;
       pointer-events: none;
       white-space: nowrap;
+      box-sizing: border-box;
     }
 
     &.live-toggle--active {
-      background: #eaebd0;
+      background: #dbe0b8;
 
       .live-toggle-badge {
         color: #66800b;
@@ -4209,11 +4193,11 @@ export default defineComponent({
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    height: 25px;
-    padding: 0 6px 0 4px;
+    gap: 6px;
+    height: 44px;
+    padding: 0 26px 0 12px;
     border-radius: 0;
-    background: #eaebd0;
+    background: #dbe0b8;
     border: none;
     flex-shrink: 0;
     cursor: pointer;
@@ -4223,20 +4207,28 @@ export default defineComponent({
       height: 18px;
       pointer-events: none;
       user-select: none;
+      flex-shrink: 0;
     }
 
     .use-commission-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
+      padding-inline: 7px;
+      background: var(--background-color);
       font-size: var(--ui-font-size);
       font-weight: 400;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       user-select: none;
-      line-height: 1;
       color: #66800b;
       pointer-events: none;
+      white-space: nowrap;
+      box-sizing: border-box;
     }
 
     &.use-commission--off {
-      background: #f5e3d8;
+      background: #f0d3c6;
 
       .use-commission-badge {
         color: #af3029;
@@ -4248,11 +4240,11 @@ export default defineComponent({
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    height: 25px;
-    padding: 0 6px 0 4px;
+    gap: 6px;
+    height: 44px;
+    padding: 0 26px 0 12px;
     border-radius: 0;
-    background: #eaebd0;
+    background: #dbe0b8;
     border: none;
     flex-shrink: 0;
     cursor: pointer;
@@ -4262,21 +4254,28 @@ export default defineComponent({
       height: 18px;
       pointer-events: none;
       user-select: none;
+      flex-shrink: 0;
     }
 
     .calc-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
+      padding-inline: 7px;
+      background: var(--background-color);
       font-size: var(--ui-font-size);
       font-weight: 400;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       user-select: none;
-      line-height: 1;
       color: #66800b;
       pointer-events: none;
       white-space: nowrap;
+      box-sizing: border-box;
     }
 
     &.calc-mode--off {
-      background: #f5e3d8;
+      background: #f0d3c6;
 
       .calc-mode-badge {
         color: #af3029;
@@ -4292,34 +4291,43 @@ export default defineComponent({
   .leverage-selector {
     display: inline-flex;
     align-items: center;
-    height: 25px;
+    gap: 3px;
+    height: 44px;
+    padding: 0 26px 0 12px;
     border: none;
-    background: #f2f0e5;
+    background: #e6e4d9;
     flex-shrink: 0;
     user-select: none;
 
     .leverage-label {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
       font-size: var(--ui-font-size);
       font-weight: 400;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       color: #6f6e69;
-      padding: 0 6px;
-      line-height: 1;
+      padding: 0 5px 0 0;
     }
 
     .leverage-btn {
-      height: 100%;
-      padding: 0 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      line-height: 20px;
+      padding: 0 7px;
       border: none;
-      background: transparent;
+      background: var(--background-color);
       color: #100f0f;
       font-size: var(--ui-font-size);
       font-weight: 400;
       letter-spacing: 0.3px;
-      line-height: 1;
+      box-sizing: border-box;
 
       &:hover {
-        background: #e6e4d9;
+        background: #f2f0e5;
       }
 
       &.leverage-btn--active {
@@ -4334,17 +4342,17 @@ export default defineComponent({
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 25px;
-    padding: 0 8px;
+    height: 44px;
+    padding: 0 26px 0 12px;
     border: none;
-    background: #eaebd0;
+    background: #dbe0b8;
     flex-shrink: 0;
     user-select: none;
     white-space: nowrap;
 
     .live-account-dot {
-      width: 12px;
-      height: 12px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       border: 1.5px solid var(--background-color);
       box-sizing: border-box;
@@ -4352,25 +4360,33 @@ export default defineComponent({
       flex-shrink: 0;
     }
 
-    .live-account-balance {
+    .live-account-balance,
+    .live-account-lev,
+    .live-account-gross {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
+      padding-inline: 7px;
+      background: var(--background-color);
       font-size: var(--ui-font-size);
+      letter-spacing: 0.3px;
+      box-sizing: border-box;
+    }
+
+    .live-account-balance {
       font-weight: 700;
       color: #66800b;
-      letter-spacing: 0.3px;
     }
 
     .live-account-lev {
-      font-size: var(--ui-font-size);
       font-weight: 400;
       color: #100f0f;
-      letter-spacing: 0.3px;
     }
 
     .live-account-gross {
-      font-size: var(--ui-font-size);
       font-weight: 400;
       color: #6f6e69;
-      letter-spacing: 0.3px;
     }
   }
 
@@ -4378,28 +4394,33 @@ export default defineComponent({
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    gap: 6px;
-    height: 25px;
+    gap: 8px;
+    height: 44px;
     background: #282726;
-    color: #fffcf0;
+    color: #100f0f;
     text-transform: uppercase;
-    padding: 0 8px;
+    padding: 0 26px 0 12px;
     font-size: var(--ui-font-size);
     font-weight: 400;
     margin-left: 0;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
     user-select: none;
     border: none;
     box-shadow: none;
     border-radius: 0;
+
     &--active {
       background: #205ea6;
-      color: #fffcf0;
+
+      .status-view-active {
+        color: #205ea6;
+        font-weight: 700;
+      }
     }
 
     .status-indicator {
-      width: 12px;
-      height: 12px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       border: 1.5px solid var(--background-color);
       box-sizing: border-box;
@@ -4415,47 +4436,93 @@ export default defineComponent({
       }
     }
 
-    .status-btn-text {
+    .status-btn-text,
+    .status-btn-badge,
+    .status-view-active {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
+      padding-inline: 7px;
+      background: var(--background-color);
+      color: #100f0f;
+      font-size: var(--ui-font-size);
       white-space: nowrap;
+      box-sizing: border-box;
     }
 
     .status-btn-badge {
-      background: #fffcf0;
-      color: #100f0f;
-      padding: 1px 5px;
-      font-size: var(--ui-font-size);
       font-weight: 700;
+    }
+  }
+
+  .coin-filter-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 26px 0 12px;
+    border-radius: 0;
+    background: #e6e4d9;
+    border: none;
+    flex-shrink: 0;
+    cursor: pointer;
+
+    .coin-filter-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      line-height: 20px;
+      padding-inline: 7px;
+      background: var(--background-color);
+      font-size: var(--ui-font-size);
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      user-select: none;
+      color: #100f0f;
       white-space: nowrap;
+      box-sizing: border-box;
     }
 
-    .status-view-active {
-      font-size: var(--ui-font-size);
-      opacity: 0.85;
-      white-space: nowrap;
+    &.coin-filter--filtered {
+      background: #f2d9be;
+
+      .coin-filter-badge {
+        color: #bc5215;
+        font-weight: 700;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .system-status-btn .status-view-active {
+      display: none;
+    }
+
+    .use-commission-container .use-commission-badge,
+    .calc-mode-container .calc-mode-badge {
+      display: none;
     }
   }
 }
 
 .top-bar-right {
-  position: absolute;
-  top: 5px;
-  right: 8px;
   display: flex;
   flex-direction: row;
-  align-items: center;
-  gap: 4px;
-  padding: 2px;
-  background: var(--background-color);
-  z-index: 9999;
+  align-items: stretch;
+  gap: 1px;
+  margin-left: auto;
+  flex-shrink: 0;
 
   .theme-toggle-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 25px;
-    height: 25px;
-    padding: 0;
-    background: #f2f0e5;
+    width: 56px;
+    height: 44px;
+    padding: 0 10px 0 0;
+    background: #e6e4d9;
     color: #100f0f;
     border: none;
     border-radius: 0;
@@ -4467,7 +4534,7 @@ export default defineComponent({
     user-select: none;
 
     &:hover {
-      background: #e6e4d9;
+      background: #dad8ce;
     }
 
     svg {
@@ -4477,10 +4544,10 @@ export default defineComponent({
   }
 
   .full-screen-button {
-    width: 25px;
-    height: 25px;
-    padding: 3px;
-    background: #f2f0e5;
+    width: 56px;
+    height: 44px;
+    padding: 0 10px 0 0;
+    background: #e6e4d9;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -4493,31 +4560,14 @@ export default defineComponent({
     user-select: none;
 
     &:hover {
-      background: #e6e4d9;
+      background: #dad8ce;
     }
 
     .full-screen-icon {
-      width: 100%;
-      height: 100%;
+      width: 17px;
+      height: 17px;
       display: block;
       pointer-events: none;
-    }
-  }
-
-  @media (max-width: 768px) {
-    top: 4px;
-    right: 6px;
-    gap: 4px;
-
-    .theme-toggle-btn {
-      width: 24px;
-      height: 24px;
-    }
-
-    .full-screen-button {
-      width: 24px;
-      height: 24px;
-      padding: 3px;
     }
   }
 }
@@ -4964,7 +5014,7 @@ export default defineComponent({
 .monitor-view {
   width: 100%;
   box-sizing: border-box;
-  padding: 40px 10px 16px 10px;
+  padding: 8px 10px 16px 10px;
   display: flex;
   flex-direction: column;
   background: var(--background-color);
@@ -4974,7 +5024,7 @@ export default defineComponent({
   color: #100f0f;
 
   @media (max-width: 768px) {
-    padding: 38px 8px 16px 8px;
+    padding: 8px 8px 16px 8px;
   }
 
   .monitor-summary-bar {
@@ -5252,39 +5302,6 @@ export default defineComponent({
 .text-red { color: var(--red-color); }
 .text-yellow { color: var(--yellow-color); }
 
-  .coin-filter-container {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 25px;
-    padding: 0 8px 0 6px;
-    border-radius: 0;
-    background: #f2f0e5;
-    border: none;
-    flex-shrink: 0;
-    cursor: pointer;
-
-    .coin-filter-badge {
-      font-size: var(--ui-font-size);
-      font-weight: 400;
-      letter-spacing: 0.4px;
-      user-select: none;
-      line-height: 1;
-      color: #100f0f;
-      white-space: nowrap;
-    }
-
-    &.coin-filter--filtered {
-      background: #f6e5d1;
-
-      .coin-filter-badge {
-        color: #bc5215;
-        font-weight: 700;
-      }
-    }
-  }
-
 .coin-modal-overlay {
   position: fixed;
   top: 0;
@@ -5489,7 +5506,10 @@ export default defineComponent({
 
       &--active {
         background: #7aa2f7;
-        color: #1a1b26;
+
+        .status-view-active {
+          color: #7aa2f7;
+        }
       }
 
       .status-indicator {
@@ -5502,8 +5522,12 @@ export default defineComponent({
         }
       }
 
+      .status-btn-text,
+      .status-view-active {
+        color: #c0caf5;
+      }
+
       .status-btn-badge {
-        background: #1a1b26;
         color: #7aa2f7;
       }
     }
@@ -5524,7 +5548,7 @@ export default defineComponent({
       }
 
       &.live-toggle--active {
-        background: #2d3530;
+        background: #313f35;
 
         .live-toggle-badge {
           color: #9ece6a;
@@ -5533,7 +5557,7 @@ export default defineComponent({
     }
 
     .use-commission-container {
-      background: #2d3530;
+      background: #313f35;
 
       .use-commission-button {
         filter: invert(0.84) sepia(0.15) hue-rotate(190deg);
@@ -5544,7 +5568,7 @@ export default defineComponent({
       }
 
       &.use-commission--off {
-        background: #3b2835;
+        background: #402a38;
 
         .use-commission-badge {
           color: #f7768e;
@@ -5553,7 +5577,7 @@ export default defineComponent({
     }
 
     .calc-mode-container {
-      background: #2d3530;
+      background: #313f35;
 
       .calc-mode-button {
         filter: invert(0.84) sepia(0.15) hue-rotate(190deg);
@@ -5564,7 +5588,7 @@ export default defineComponent({
       }
 
       &.calc-mode--off {
-        background: #3b2835;
+        background: #402a38;
 
         .calc-mode-badge {
           color: #f7768e;
@@ -5594,7 +5618,7 @@ export default defineComponent({
     }
 
     .live-account-badge {
-      background: #2d3530;
+      background: #313f35;
 
       .live-account-dot {
         background: #9ece6a;
@@ -5621,7 +5645,7 @@ export default defineComponent({
       }
 
       &.coin-filter--filtered {
-        background: #3d3531;
+        background: #42382f;
 
         .coin-filter-badge {
           color: #e0af68;
@@ -5631,8 +5655,6 @@ export default defineComponent({
   }
 
   .top-bar-right {
-    background: var(--background-color);
-
     .theme-toggle-btn {
       background: #24283b;
       color: #c0caf5;
