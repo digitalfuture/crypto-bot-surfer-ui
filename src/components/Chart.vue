@@ -994,13 +994,7 @@ export default defineComponent({
 
   computed: {
     chartHeight(): number {
-      if (!this.isFullScreen) return 335;
-      const topBar =
-        typeof document !== "undefined"
-          ? (document.querySelector(".top-bar") as HTMLElement | null)
-          : null;
-      const topH = topBar ? topBar.offsetHeight + 1 : 45;
-      return Math.max(200, window.innerHeight - topH);
+      return this.getChartHeight();
     },
 
     portfolioEquity(): string {
@@ -1260,14 +1254,23 @@ export default defineComponent({
     isFullScreen(isFullscreen: boolean) {
       if (!uChart) return;
       if (isFullscreen) {
+        window.scrollTo(0, 0);
+        document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
-        uChart.setSize({ width: window.innerWidth, height: window.innerHeight });
-        this.applyPreservedOrFullScale();
       } else {
+        document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
-        uChart.setSize({ width: window.innerWidth, height: this.chartHeight });
-        this.applyPreservedOrFullScale();
       }
+      this.$nextTick(() => {
+        if (!uChart) return;
+        const container = document.getElementById("chart-container");
+        const w =
+          container?.clientWidth ||
+          document.documentElement.clientWidth ||
+          window.innerWidth;
+        uChart.setSize({ width: w, height: this.getChartHeight() });
+        this.applyPreservedOrFullScale();
+      });
     },
 
     useCommission() {
@@ -2216,7 +2219,7 @@ export default defineComponent({
 
       const opts: uPlot.Options = {
         width: chartContainer.clientWidth || window.innerWidth,
-        height: this.chartHeight,
+        height: this.getChartHeight(),
         legend: { show: false },
         select: { show: false, left: 0, top: 0, width: 0, height: 0 },
         cursor: {
@@ -3569,6 +3572,25 @@ export default defineComponent({
     },
 
     //// Listeners
+    getChartHeight(): number {
+      if (!this.isFullScreen) return 335;
+      const chartContainer =
+        typeof document !== "undefined"
+          ? document.getElementById("chart-container")
+          : null;
+      const topBar =
+        typeof document !== "undefined"
+          ? (document.querySelector(".top-bar") as HTMLElement | null)
+          : null;
+      const topOffset =
+        chartContainer && chartContainer.offsetTop > 0
+          ? chartContainer.offsetTop
+          : topBar
+          ? topBar.offsetHeight + 1
+          : 45;
+      return Math.max(200, Math.floor(window.innerHeight - topOffset));
+    },
+
     setupResizeListener(): void {
       if (uResizeHandler) {
         window.removeEventListener("resize", uResizeHandler);
@@ -3576,8 +3598,8 @@ export default defineComponent({
       uResizeHandler = () => {
         if (!uChart || this.isMonitorView) return;
         const container = document.getElementById("chart-container");
-        const w = container?.clientWidth || window.innerWidth;
-        uChart.setSize({ width: w, height: this.chartHeight });
+        const w = container?.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+        uChart.setSize({ width: w, height: this.getChartHeight() });
       };
       window.addEventListener("resize", uResizeHandler);
     },
