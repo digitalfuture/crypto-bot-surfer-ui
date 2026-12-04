@@ -5100,8 +5100,8 @@ export default defineComponent({
             padding: 2px 6px;
             color: #fffcf0;
             box-sizing: border-box;
-            width: 100%;
-            text-align: center;
+            justify-self: start;
+            text-align: left;
             white-space: nowrap;
 
             &--long {
