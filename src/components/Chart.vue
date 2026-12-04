@@ -542,10 +542,12 @@
           v-if="!isLiveOnly || isLineLive(line)"
           :style="{
             'background-color': !line.disabled ? line.color : 'transparent',
+            '--line-fg': !line.disabled && !hasLineTotalOnly ? getMobileLineTextColor(line.color) : 'var(--text-color)',
           }"
           class="line clip-right cursor-pointer"
           :class="{
             'line--disabled': hasLineTotalOnly,
+            'line--inactive': line.disabled,
           }"
           @click="updateLineVisibility(index)"
           @dblclick="soloLine(index)"
@@ -3728,15 +3730,50 @@ export default defineComponent({
       return palette[index % palette.length];
     },
 
+    resolveColorToHex(color: string): string | null {
+      const key = String(color || "").trim().toLowerCase();
+      if (!key) return null;
+      if (/^#[0-9a-f]{6}$/i.test(key)) return key;
+      const cache = (this as any)._cssColorCache || ((this as any)._cssColorCache = {});
+      if (cache[key]) return cache[key];
+      if (typeof document === "undefined") return null;
+      if (!(this as any)._colorCtx) {
+        const c = document.createElement("canvas");
+        c.width = 1;
+        c.height = 1;
+        (this as any)._colorCtx = c.getContext("2d");
+      }
+      const ctx = (this as any)._colorCtx as CanvasRenderingContext2D | null;
+      if (!ctx) return null;
+      ctx.fillStyle = "#000000";
+      ctx.fillStyle = key;
+      const normalized = ctx.fillStyle;
+      if (/^#[0-9a-f]{6}$/i.test(normalized)) {
+        cache[key] = normalized;
+        return normalized;
+      }
+      return null;
+    },
+
     getContrastTextColor(color: string): string {
       if (!this.isDarkTheme) return "#ffffff";
-      const m = /^#([0-9a-f]{6})$/i.exec(String(color || "").trim());
-      if (!m) return "#ffffff";
-      const r = parseInt(m[1].slice(0, 2), 16);
-      const g = parseInt(m[1].slice(2, 4), 16);
-      const b = parseInt(m[1].slice(4, 6), 16);
+      const hex = this.resolveColorToHex(color);
+      if (!hex) return "#ffffff";
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
       const yiq = (r * 299 + g * 587 + b * 114) / 1000;
       return yiq >= 135 ? "#1a1b26" : "#ffffff";
+    },
+
+    getMobileLineTextColor(color: string): string {
+      const hex = this.resolveColorToHex(color);
+      if (!hex) return this.isDarkTheme ? "#1a1b26" : "#fffcf0";
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 135 ? (this.isDarkTheme ? "#1a1b26" : "#100f0f") : "#fffcf0";
     },
 
     applyThemeLineColors(): void {
@@ -4632,18 +4669,6 @@ export default defineComponent({
       .arrows-toggle-badge {
         color: #af3029;
       }
-    }
-  }
-
-  @media (max-width: 768px) {
-    .system-status-btn .status-view-active {
-      display: none;
-    }
-
-    .use-commission-container .use-commission-badge,
-    .calc-mode-container .calc-mode-badge,
-    .arrows-toggle-container .arrows-toggle-badge {
-      display: none;
     }
   }
 }
@@ -6110,6 +6135,251 @@ export default defineComponent({
       &:hover {
         background: #89b4fa;
       }
+    }
+  }
+}
+
+// ==========================================
+// Compact Mobile Layout (<= 768px)
+// Uniform plaque background, zero outer padding, full-height chamfer at same 1.5:1 angle
+// ==========================================
+@media (max-width: 768px) {
+  .clip-right,
+  .clip-right:before {
+    clip-path: polygon(100% 0, calc(100% - 36px) 100%, 0 100%, 0 0);
+  }
+
+  .top-bar {
+    gap: 1px;
+  }
+
+  .top-bar-menu {
+    gap: 1px;
+
+    .system-status-btn,
+    .live-toggle-container,
+    .use-commission-container,
+    .calc-mode-container,
+    .live-account-badge,
+    .leverage-selector,
+    .coin-filter-container,
+    .arrows-toggle-container {
+      height: 24px;
+      padding: 0 32px 0 8px;
+      gap: 6px;
+    }
+
+    .status-indicator,
+    .live-toggle-dot,
+    .live-account-dot {
+      width: 12px;
+      height: 12px;
+    }
+
+    .use-commission-button,
+    .calc-mode-button,
+    .arrows-toggle-icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .system-status-btn {
+      color: #fffcf0;
+
+      .status-btn-text,
+      .status-btn-badge,
+      .status-view-active {
+        background: transparent;
+        padding-inline: 0;
+        height: 24px;
+        line-height: 24px;
+        color: #fffcf0;
+      }
+
+      .status-view-active {
+        display: none;
+      }
+
+      &--active {
+        color: #fffcf0;
+
+        .status-btn-text,
+        .status-btn-badge {
+          color: #fffcf0;
+        }
+      }
+    }
+
+    .live-toggle-container .live-toggle-badge,
+    .use-commission-container .use-commission-badge,
+    .calc-mode-container .calc-mode-badge,
+    .live-account-badge .live-account-balance,
+    .live-account-badge .live-account-lev,
+    .live-account-badge .live-account-gross,
+    .coin-filter-container .coin-filter-badge,
+    .arrows-toggle-container .arrows-toggle-badge {
+      background: transparent;
+      padding-inline: 0;
+      height: 24px;
+      line-height: 24px;
+    }
+
+    .leverage-selector {
+      gap: 2px;
+
+      .leverage-label {
+        height: 24px;
+        line-height: 24px;
+        padding: 0 4px 0 0;
+      }
+
+      .leverage-btn {
+        background: transparent;
+        height: 24px;
+        line-height: 24px;
+        padding: 0 5px;
+
+        &.leverage-btn--active {
+          background: #282726;
+          color: #fffcf0;
+        }
+      }
+    }
+  }
+
+  .top-bar-right {
+    .theme-toggle-btn,
+    .full-screen-button {
+      width: 56px;
+      height: 24px;
+      padding: 0 26px 0 6px;
+    }
+
+    .theme-toggle-btn svg,
+    .full-screen-button .full-screen-icon {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .info-container {
+    .total {
+      flex: 1 1 100%;
+      height: 24px;
+      color: #fffcf0;
+
+      &.total--disabled {
+        color: var(--text-color);
+
+        .line__max-dd strong {
+          color: var(--red-color);
+        }
+      }
+    }
+  }
+
+  .legend {
+    .line {
+      flex: 1 1 100%;
+      min-width: 0;
+      height: 24px;
+      color: var(--line-fg, var(--text-color));
+
+      &.line--disabled,
+      &.line--inactive {
+        color: var(--text-color);
+
+        .line__max-dd strong {
+          color: var(--red-color);
+        }
+      }
+    }
+  }
+
+  .line__details {
+    margin: 0;
+    padding: 0 32px 0 8px;
+    height: 24px;
+    gap: 8px;
+    color: inherit;
+
+    .line__name,
+    .line__max-dd,
+    .line__last-value {
+      background: transparent;
+      padding-inline: 0;
+      height: 24px;
+      line-height: 24px;
+      color: inherit;
+    }
+
+    .line__name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .line__max-dd {
+      margin-left: auto;
+      margin-right: 0;
+      opacity: 1;
+      flex-shrink: 0;
+
+      strong {
+        color: inherit;
+      }
+    }
+
+    .line__last-value {
+      margin-right: 0;
+      flex-shrink: 0;
+    }
+
+    .round {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    .top-bar-menu {
+      .system-status-btn {
+        color: #c0caf5;
+
+        .status-btn-text,
+        .status-btn-badge {
+          color: #c0caf5;
+        }
+
+        &--active {
+          color: #1a1b26;
+
+          .status-btn-text,
+          .status-btn-badge {
+            color: #1a1b26;
+          }
+        }
+      }
+
+      .leverage-selector .leverage-btn {
+        background: transparent;
+
+        &.leverage-btn--active {
+          background: #7aa2f7;
+          color: #1a1b26;
+        }
+      }
+    }
+
+    .line__details .line__max-dd strong {
+      color: inherit;
+    }
+
+    .total--disabled .line__details .line__max-dd strong,
+    .line--disabled .line__details .line__max-dd strong,
+    .line--inactive .line__details .line__max-dd strong {
+      color: var(--red-color);
     }
   }
 }
