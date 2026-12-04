@@ -656,7 +656,7 @@ let uScrubRaf: number | null = null;
 let uPendingRange: { from: number; to: number } | null = null;
 let uResizeHandler: (() => void) | null = null;
 
-const totalLineColor = "dimgray";
+const totalLineColor = "#6f6e69";
 
 function calcSeriesWindowMetrics(
   s: ISeries[] | undefined,
@@ -2152,10 +2152,10 @@ export default defineComponent({
       });
 
       const activeTotalColor = this.getThemeTotalLineColor();
-      const axisStroke = this.isDarkTheme ? "#94a3b8" : "dimgray";
+      const axisStroke = this.isDarkTheme ? "#787c99" : "#6f6e69";
       const gridStroke = this.isDarkTheme
-        ? "rgba(148, 163, 184, 0.14)"
-        : "rgba(105, 105, 105, 0.12)";
+        ? "rgba(122, 162, 247, 0.12)"
+        : "rgba(111, 110, 105, 0.14)";
 
       const uSeries: uPlot.Series[] = [
         {},
@@ -3610,7 +3610,7 @@ export default defineComponent({
     },
 
     getThemeTotalLineColor(): string {
-      return this.isDarkTheme ? "#64748b" : totalLineColor;
+      return this.isDarkTheme ? "#6b74a1" : totalLineColor;
     },
 
     toggleTheme(): void {
@@ -4113,7 +4113,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 8px 0 6px;
     border-radius: 0;
-    background: rgba(0, 0, 0, 0.05);
+    background: #f2f0e5;
     border: none;
     box-shadow: none;
     flex-shrink: 0;
@@ -4123,7 +4123,7 @@ export default defineComponent({
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #6b7280;
+      background: #878580;
       box-shadow: none;
       flex-shrink: 0;
 
@@ -4139,16 +4139,16 @@ export default defineComponent({
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
-      color: #374151;
+      color: #100f0f;
       pointer-events: none;
       white-space: nowrap;
     }
 
     &.live-toggle--active {
-      background: rgba(21, 128, 61, 0.12);
+      background: rgba(102, 128, 11, 0.14);
 
       .live-toggle-badge {
-        color: #15803d;
+        color: #66800b;
       }
     }
   }
@@ -4161,7 +4161,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 6px 0 4px;
     border-radius: 0;
-    background: rgba(0, 0, 0, 0.05);
+    background: #f2f0e5;
     border: none;
     flex-shrink: 0;
     cursor: pointer;
@@ -4179,15 +4179,15 @@ export default defineComponent({
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
-      color: #15803d;
+      color: #66800b;
       pointer-events: none;
     }
 
     &.use-commission--off {
-      background: rgba(185, 28, 28, 0.1);
+      background: rgba(175, 48, 41, 0.12);
 
       .use-commission-badge {
-        color: #b91c1c;
+        color: #af3029;
       }
     }
   }
@@ -4200,7 +4200,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 6px 0 4px;
     border-radius: 0;
-    background: rgba(21, 128, 61, 0.12);
+    background: rgba(102, 128, 11, 0.14);
     border: none;
     flex-shrink: 0;
     cursor: pointer;
@@ -4218,16 +4218,16 @@ export default defineComponent({
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
-      color: #15803d;
+      color: #66800b;
       pointer-events: none;
       white-space: nowrap;
     }
 
     &.calc-mode--off {
-      background: rgba(185, 28, 28, 0.1);
+      background: rgba(175, 48, 41, 0.12);
 
       .calc-mode-badge {
-        color: #b91c1c;
+        color: #af3029;
       }
     }
   }
@@ -4242,7 +4242,7 @@ export default defineComponent({
     align-items: center;
     height: 25px;
     border: none;
-    background: rgba(100, 116, 139, 0.1);
+    background: #f2f0e5;
     flex-shrink: 0;
     user-select: none;
 
@@ -4250,7 +4250,7 @@ export default defineComponent({
       font-size: var(--ui-font-size);
       font-weight: 700;
       letter-spacing: 0.4px;
-      color: #475569;
+      color: #6f6e69;
       padding: 0 6px;
       line-height: 1;
     }
@@ -4260,19 +4260,19 @@ export default defineComponent({
       padding: 0 6px;
       border: none;
       background: transparent;
-      color: #334155;
+      color: #100f0f;
       font-size: var(--ui-font-size);
       font-weight: 700;
       letter-spacing: 0.3px;
       line-height: 1;
 
       &:hover {
-        background: rgba(15, 23, 42, 0.08);
+        background: #e6e4d9;
       }
 
       &.leverage-btn--active {
-        background: #1e293b;
-        color: #ffffff;
+        background: #282726;
+        color: #fffcf0;
       }
     }
   }
@@ -4284,7 +4284,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 8px;
     border: none;
-    background: rgba(21, 128, 61, 0.12);
+    background: rgba(102, 128, 11, 0.14);
     flex-shrink: 0;
     user-select: none;
     white-space: nowrap;
@@ -4292,28 +4292,28 @@ export default defineComponent({
     .live-account-dot {
       width: 6px;
       height: 6px;
-      background: #15803d;
+      background: #66800b;
       flex-shrink: 0;
     }
 
     .live-account-balance {
       font-size: var(--ui-font-size);
       font-weight: 700;
-      color: #15803d;
+      color: #66800b;
       letter-spacing: 0.3px;
     }
 
     .live-account-lev {
       font-size: var(--ui-font-size);
       font-weight: 700;
-      color: #1e293b;
+      color: #100f0f;
       letter-spacing: 0.3px;
     }
 
     .live-account-gross {
       font-size: var(--ui-font-size);
       font-weight: 600;
-      color: #475569;
+      color: #6f6e69;
       letter-spacing: 0.3px;
     }
   }
@@ -4324,8 +4324,8 @@ export default defineComponent({
     flex-shrink: 0;
     gap: 6px;
     height: 25px;
-    background: dimgray;
-    color: white;
+    background: #282726;
+    color: #fffcf0;
     text-transform: uppercase;
     padding: 0 8px;
     font-size: var(--ui-font-size);
@@ -4337,8 +4337,8 @@ export default defineComponent({
     box-shadow: none;
     border-radius: 0;
     &--active {
-      background: #333;
-      color: #fff;
+      background: #205ea6;
+      color: #fffcf0;
     }
 
     .status-indicator {
@@ -4350,11 +4350,11 @@ export default defineComponent({
       flex-shrink: 0;
 
       &--green {
-        background-color: var(--green-color);
+        background-color: #879a39;
       }
 
       &--yellow {
-        background-color: #d97706;
+        background-color: #d0a215;
       }
     }
 
@@ -4363,8 +4363,8 @@ export default defineComponent({
     }
 
     .status-btn-badge {
-      background: var(--background-color);
-      color: dimgray;
+      background: #fffcf0;
+      color: #100f0f;
       padding: 1px 5px;
       font-size: var(--ui-font-size);
       font-weight: bold;
@@ -4398,8 +4398,8 @@ export default defineComponent({
     width: 25px;
     height: 25px;
     padding: 0;
-    background: #ece0ce;
-    color: #374151;
+    background: #f2f0e5;
+    color: #100f0f;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -4410,7 +4410,7 @@ export default defineComponent({
     user-select: none;
 
     &:hover {
-      background: #dfd0bb;
+      background: #e6e4d9;
     }
 
     svg {
@@ -4423,7 +4423,7 @@ export default defineComponent({
     width: 25px;
     height: 25px;
     padding: 3px;
-    background: #ece0ce;
+    background: #f2f0e5;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -4436,7 +4436,7 @@ export default defineComponent({
     user-select: none;
 
     &:hover {
-      background: #dfd0bb;
+      background: #e6e4d9;
     }
 
     .full-screen-icon {
@@ -4471,7 +4471,7 @@ export default defineComponent({
   left: 0;
   right: 0;
   height: 3px;
-  background: rgba(30, 41, 59, 0.12);
+  background: rgba(111, 110, 105, 0.14);
   z-index: 9999;
   overflow: hidden;
   pointer-events: none;
@@ -4483,7 +4483,7 @@ export default defineComponent({
   left: -40%;
   width: 40%;
   height: 100%;
-  background: #15803d;
+  background: #205ea6;
   animation: top-progress-slide 1.1s ease-in-out infinite;
 }
 
@@ -4503,7 +4503,7 @@ export default defineComponent({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 252, 240, 0.6);
   pointer-events: all;
 }
 
@@ -4512,8 +4512,8 @@ export default defineComponent({
   align-items: center;
   gap: 10px;
   padding: 10px 18px;
-  background: #1e293b;
-  color: #ffffff;
+  background: #282726;
+  color: #fffcf0;
   border: none;
   font-size: var(--ui-font-size);
   font-weight: 700;
@@ -4525,8 +4525,8 @@ export default defineComponent({
 .busy-spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #22c55e;
+  border: 2px solid rgba(255, 252, 240, 0.28);
+  border-top-color: #879a39;
   border-radius: 50%;
   animation: busy-spin 0.65s linear infinite;
   flex-shrink: 0;
@@ -4556,7 +4556,7 @@ export default defineComponent({
     transform: scale(1.3);
 
     :nth-child(1) {
-      color: lightgrey;
+      color: #e6e4d9;
       font-size: 59px;
       line-height: 44px;
       padding-inline-start: 45.9px;
@@ -4565,7 +4565,7 @@ export default defineComponent({
     :nth-child(2) {
       font-size: 51px;
       line-height: 47px;
-      color: darkgray;
+      color: #b7b5ac;
       padding-inline-start: 0px;
     }
 
@@ -4602,8 +4602,8 @@ export default defineComponent({
 .timeline-preset-btn {
   height: 22px;
   padding: 0 7px;
-  background: rgba(105, 105, 105, 0.12);
-  color: dimgray;
+  background: #f2f0e5;
+  color: #6f6e69;
   font-size: var(--ui-font-size);
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -4612,26 +4612,26 @@ export default defineComponent({
   transition: background-color 0.12s ease, color 0.12s ease;
 
   &:hover:not(:disabled) {
-    background: rgba(105, 105, 105, 0.24);
-    color: #1f2937;
+    background: #e6e4d9;
+    color: #100f0f;
   }
 
   &--active {
-    background: dimgray;
-    color: antiquewhite;
+    background: #282726;
+    color: #fffcf0;
 
     &:hover:not(:disabled) {
-      background: #4b5563;
-      color: antiquewhite;
+      background: #100f0f;
+      color: #fffcf0;
     }
   }
 
   &--disabled,
   &:disabled {
-    opacity: 0.35;
+    opacity: 0.4;
     cursor: not-allowed;
-    background: rgba(105, 105, 105, 0.08);
-    color: rgba(105, 105, 105, 0.65);
+    background: #f2f0e5;
+    color: #b7b5ac;
   }
 }
 
@@ -4640,7 +4640,7 @@ export default defineComponent({
   flex: 1 1 220px;
   min-width: 140px;
   height: 22px;
-  background: rgba(105, 105, 105, 0.1);
+  background: #f2f0e5;
   cursor: pointer;
   overflow: hidden;
   touch-action: none;
@@ -4654,7 +4654,7 @@ export default defineComponent({
   align-items: center;
   padding-left: 4px;
   font-size: var(--ui-font-size);
-  color: rgba(105, 105, 105, 0.72);
+  color: #878580;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -4663,17 +4663,17 @@ export default defineComponent({
   position: absolute;
   top: 0;
   bottom: 0;
-  background: rgba(105, 105, 105, 0.28);
+  background: rgba(111, 110, 105, 0.22);
   cursor: grab;
   touch-action: none;
 
   &:hover {
-    background: rgba(105, 105, 105, 0.36);
+    background: rgba(111, 110, 105, 0.3);
   }
 
   &--dragging {
     cursor: grabbing;
-    background: rgba(105, 105, 105, 0.42);
+    background: rgba(111, 110, 105, 0.38);
   }
 }
 
@@ -4682,11 +4682,11 @@ export default defineComponent({
   top: 0;
   bottom: 0;
   width: 7px;
-  background: rgba(75, 85, 99, 0.65);
+  background: #6f6e69;
   cursor: ew-resize;
 
   &:hover {
-    background: #1f2937;
+    background: #100f0f;
   }
 
   &--left {
@@ -4704,12 +4704,13 @@ export default defineComponent({
   gap: 8px;
   flex-shrink: 0;
   font-size: var(--ui-font-size);
-  color: dimgray;
+  color: #6f6e69;
   white-space: nowrap;
 }
 
 .timeline-dates {
   font-weight: 700;
+  color: #100f0f;
   letter-spacing: 0.2px;
 }
 
@@ -4718,7 +4719,7 @@ export default defineComponent({
 }
 
 .timeline-dd {
-  color: dimgray;
+  color: #6f6e69;
 }
 
 .info-container {
@@ -4769,7 +4770,7 @@ export default defineComponent({
   -webkit-user-select: none;
 
   &--disabled {
-    background-color: lightgrey !important;
+    background-color: #e6e4d9 !important;
   }
 }
 
@@ -4912,7 +4913,7 @@ export default defineComponent({
   font-family: Arial, sans-serif;
   font-size: var(--ui-font-size);
   text-transform: uppercase;
-  color: dimgray;
+  color: #100f0f;
 
   @media (max-width: 768px) {
     padding: 38px 8px 16px 8px;
@@ -4922,8 +4923,8 @@ export default defineComponent({
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: dimgray;
-    color: white;
+    background: #282726;
+    color: #f2f0e5;
     padding: 6px 12px;
     font-size: var(--ui-font-size);
     font-weight: 600;
@@ -4942,9 +4943,9 @@ export default defineComponent({
       line-height: 1.1;
     }
 
-    .text-green { color: #15803d; }
-    .text-red { color: #dc2626; }
-    .text-yellow { color: #b45309; }
+    .text-green { color: #66800b; }
+    .text-red { color: #af3029; }
+    .text-yellow { color: #ad8301; }
 
     @media (max-width: 768px) {
       flex-direction: column;
@@ -5000,7 +5001,7 @@ export default defineComponent({
       min-height: 172px;
       box-sizing: border-box;
       overflow: hidden;
-      background: #ffffff;
+      background: #f2f0e5;
       border: none;
       box-shadow: none;
       display: flex;
@@ -5027,19 +5028,19 @@ export default defineComponent({
         justify-content: space-between;
         align-items: center;
         padding: 6px 10px;
-        background: #fbf9f5;
+        background: #e6e4d9;
         border-bottom: none;
 
         .bot-card__name {
           font-size: var(--ui-font-size);
           font-weight: 700;
-          color: #111827;
+          color: #100f0f;
           letter-spacing: 0.4px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
           min-width: 0;
-          background: #f0ebe1;
+          background: #fffcf0;
           padding: 2px 7px;
         }
 
@@ -5055,7 +5056,7 @@ export default defineComponent({
           font-weight: 800;
           white-space: nowrap;
           flex-shrink: 0;
-          background: #f0ebe1;
+          background: #fffcf0;
           padding: 2px 7px;
         }
       }
@@ -5078,7 +5079,7 @@ export default defineComponent({
             font-size: var(--ui-font-size);
             font-weight: 800;
             padding: 2px 6px;
-            color: white;
+            color: #fffcf0;
 
             &--long {
               background: var(--green-color);
@@ -5092,15 +5093,15 @@ export default defineComponent({
           .pos-symbol {
             font-size: var(--ui-font-size);
             font-weight: 800;
-            color: #111827;
-            background: #f0ebe1;
+            color: #100f0f;
+            background: #fffcf0;
             padding: 2px 7px;
           }
 
           .pos-entry-price {
             font-size: var(--ui-font-size);
             font-weight: 700;
-            color: #4b5563;
+            color: #6f6e69;
           }
         }
 
@@ -5114,13 +5115,13 @@ export default defineComponent({
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #f7f5f0;
+            background: #fffcf0;
             padding: 3px 7px;
             border: none;
             border-radius: 0;
 
             .detail-label {
-              color: #374151;
+              color: #6f6e69;
               font-weight: 700;
               font-size: var(--ui-font-size);
               letter-spacing: 0.3px;
@@ -5128,7 +5129,7 @@ export default defineComponent({
 
             .detail-val {
               font-weight: 800;
-              color: #000000;
+              color: #100f0f;
               font-size: var(--ui-font-size);
             }
           }
@@ -5140,7 +5141,7 @@ export default defineComponent({
           align-items: center;
           justify-content: center;
           font-size: var(--ui-font-size);
-          color: #4b5563;
+          color: #6f6e69;
           text-align: center;
           font-weight: 700;
           letter-spacing: 0.5px;
@@ -5155,9 +5156,9 @@ export default defineComponent({
         padding: 5px 8px;
         border-top: none;
         font-size: var(--ui-font-size);
-        color: #4b5563;
+        color: #6f6e69;
         font-weight: 700;
-        background: #faf8f5;
+        background: #e6e4d9;
         flex-shrink: 0;
       }
     }
@@ -5166,7 +5167,7 @@ export default defineComponent({
 
 .text-green { color: var(--green-color); }
 .text-red { color: var(--red-color); }
-.text-yellow { color: #d97706; }
+.text-yellow { color: var(--yellow-color); }
 
   .coin-filter-container {
     position: relative;
@@ -5176,7 +5177,7 @@ export default defineComponent({
     height: 25px;
     padding: 0 8px 0 6px;
     border-radius: 0;
-    background: rgba(0, 0, 0, 0.05);
+    background: #f2f0e5;
     border: none;
     flex-shrink: 0;
     cursor: pointer;
@@ -5187,15 +5188,15 @@ export default defineComponent({
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
-      color: #374151;
+      color: #100f0f;
       white-space: nowrap;
     }
 
     &.coin-filter--filtered {
-      background: rgba(234, 88, 12, 0.14);
+      background: rgba(188, 82, 21, 0.14);
 
       .coin-filter-badge {
-        color: #c2410c;
+        color: #bc5215;
       }
     }
   }
@@ -5218,7 +5219,7 @@ export default defineComponent({
   width: 90%;
   max-width: 500px;
   max-height: 85vh;
-  background: #ffffff;
+  background: #fffcf0;
   border-radius: 0;
   box-shadow: none;
   display: flex;
@@ -5233,12 +5234,12 @@ export default defineComponent({
     justify-content: space-between;
     padding: 12px 16px;
     border-bottom: none;
-    background: #f9fafb;
+    background: #f2f0e5;
 
     .coin-modal-title {
       font-size: var(--ui-font-size);
       font-weight: 700;
-      color: #111827;
+      color: #100f0f;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -5246,7 +5247,7 @@ export default defineComponent({
       .coin-modal-subtitle {
         font-size: var(--ui-font-size);
         font-weight: 500;
-        color: #6b7280;
+        color: #6f6e69;
       }
     }
 
@@ -5254,13 +5255,13 @@ export default defineComponent({
       background: transparent;
       border: none;
       font-size: var(--ui-font-size);
-      color: #9ca3af;
+      color: #878580;
       cursor: pointer;
       padding: 4px;
       line-height: 1;
 
       &:hover {
-        color: #111827;
+        color: #100f0f;
       }
     }
   }
@@ -5277,28 +5278,29 @@ export default defineComponent({
       padding: 6px 10px;
       font-size: var(--ui-font-size);
       border: none;
-      background: #f3f4f6;
+      background: #f2f0e5;
+      color: #100f0f;
       border-radius: 0;
       outline: none;
 
       &:focus {
-        background: #e5e7eb;
+        background: #e6e4d9;
       }
     }
 
     .coin-btn-action {
-      background: #f3f4f6;
+      background: #f2f0e5;
       border: none;
       border-radius: 0;
       padding: 6px 10px;
       font-size: var(--ui-font-size);
       font-weight: 600;
-      color: #374151;
+      color: #100f0f;
       cursor: pointer;
       white-space: nowrap;
 
       &:hover {
-        background: #e5e7eb;
+        background: #e6e4d9;
       }
     }
   }
@@ -5317,12 +5319,12 @@ export default defineComponent({
       transition: background 0.1s ease;
 
       &:hover {
-        background: #f9fafb;
+        background: #f2f0e5;
       }
 
       &.coin-modal-item--excluded {
         opacity: 0.55;
-        background: #fdf2f2;
+        background: rgba(175, 48, 41, 0.08);
       }
 
       .coin-checkbox {
@@ -5334,13 +5336,13 @@ export default defineComponent({
       .coin-name {
         font-size: var(--ui-font-size);
         font-weight: 700;
-        color: #1f2937;
+        color: #100f0f;
         flex: 1;
       }
 
       .coin-trades-count {
         font-size: var(--ui-font-size);
-        color: #6b7280;
+        color: #6f6e69;
         font-weight: 500;
       }
 
@@ -5351,11 +5353,11 @@ export default defineComponent({
         text-align: right;
 
         &.coin-pnl--positive {
-          color: #15803d;
+          color: #66800b;
         }
 
         &.coin-pnl--negative {
-          color: #b91c1c;
+          color: #af3029;
         }
       }
     }
@@ -5364,7 +5366,7 @@ export default defineComponent({
       padding: 24px;
       text-align: center;
       font-size: var(--ui-font-size);
-      color: #9ca3af;
+      color: #878580;
     }
   }
 
@@ -5373,11 +5375,11 @@ export default defineComponent({
     justify-content: flex-end;
     padding: 10px 16px;
     border-top: none;
-    background: #f9fafb;
+    background: #f2f0e5;
 
     .coin-btn-done {
-      background: #2563eb;
-      color: #ffffff;
+      background: #205ea6;
+      color: #fffcf0;
       border: none;
       border-radius: 0;
       padding: 6px 16px;
@@ -5386,149 +5388,159 @@ export default defineComponent({
       cursor: pointer;
 
       &:hover {
-        background: #1d4ed8;
+        background: #1a4d8a;
       }
     }
   }
 }
 
 // ==========================================
-// Dark Theme Overrides (Flat DNA TRADE style)
+// Dark Theme Overrides — Omarchy Tokyo Night
 // ==========================================
 :root[data-theme="dark"] {
   .top-bar-menu {
     .system-status-btn {
-      background: #2a313d;
-      color: #f1f5f9;
+      background: #24283b;
+      color: #c0caf5;
 
       &--active {
-        background: #3b4659;
-        color: #ffffff;
+        background: #7aa2f7;
+        color: #1a1b26;
+      }
+
+      .status-indicator {
+        &--green {
+          background-color: #9ece6a;
+        }
+
+        &--yellow {
+          background-color: #e0af68;
+        }
       }
 
       .status-btn-badge {
-        background: var(--background-color);
-        color: #cbd5e1;
+        background: #1a1b26;
+        color: #7aa2f7;
       }
     }
 
     .live-toggle-container {
-      background: rgba(255, 255, 255, 0.07);
+      background: #24283b;
 
       .live-toggle-dot {
-        background: #94a3b8;
+        background: #565f89;
 
         &--active {
-          background: var(--green-color);
+          background: #9ece6a;
         }
       }
 
       .live-toggle-badge {
-        color: #cbd5e1;
+        color: #c0caf5;
       }
 
       &.live-toggle--active {
-        background: rgba(34, 197, 94, 0.16);
+        background: rgba(158, 206, 106, 0.16);
 
         .live-toggle-badge {
-          color: #4ade80;
+          color: #9ece6a;
         }
       }
     }
 
     .use-commission-container {
-      background: rgba(255, 255, 255, 0.07);
+      background: #24283b;
 
       .use-commission-button {
-        filter: invert(0.86);
+        filter: invert(0.84) sepia(0.15) hue-rotate(190deg);
       }
 
       .use-commission-badge {
-        color: #4ade80;
+        color: #9ece6a;
       }
 
       &.use-commission--off {
-        background: rgba(248, 113, 113, 0.16);
+        background: rgba(247, 118, 142, 0.16);
 
         .use-commission-badge {
-          color: #f87171;
+          color: #f7768e;
         }
       }
     }
 
     .calc-mode-container {
-      background: rgba(34, 197, 94, 0.16);
+      background: rgba(158, 206, 106, 0.16);
 
       .calc-mode-button {
-        filter: invert(0.86);
+        filter: invert(0.84) sepia(0.15) hue-rotate(190deg);
       }
 
       .calc-mode-badge {
-        color: #4ade80;
+        color: #9ece6a;
       }
 
       &.calc-mode--off {
-        background: rgba(248, 113, 113, 0.16);
+        background: rgba(247, 118, 142, 0.16);
 
         .calc-mode-badge {
-          color: #f87171;
+          color: #f7768e;
         }
       }
     }
 
     .leverage-selector {
-      background: rgba(255, 255, 255, 0.07);
+      background: #24283b;
 
       .leverage-label {
-        color: #94a3b8;
+        color: #787c99;
       }
 
       .leverage-btn {
-        color: #cbd5e1;
+        color: #c0caf5;
 
         &:hover {
-          background: rgba(255, 255, 255, 0.12);
+          background: #292e42;
         }
 
         &.leverage-btn--active {
-          background: #cbd5e1;
-          color: #111418;
+          background: #7aa2f7;
+          color: #1a1b26;
         }
       }
     }
 
     .live-account-badge {
-      background: rgba(34, 197, 94, 0.14);
+      background: rgba(158, 206, 106, 0.14);
 
       .live-account-dot {
-        background: #22c55e;
+        background: #9ece6a;
       }
 
       .live-account-balance {
-        color: #4ade80;
+        color: #9ece6a;
       }
 
       .live-account-lev {
-        color: #f1f5f9;
+        color: #c0caf5;
       }
 
       .live-account-gross {
-        color: #94a3b8;
+        color: #787c99;
       }
     }
 
     .coin-filter-container {
-      background: rgba(255, 255, 255, 0.07);
+      background: #24283b;
 
       .coin-filter-badge {
-        color: #cbd5e1;
+        color: #c0caf5;
       }
 
       &.coin-filter--filtered {
-        background: rgba(249, 115, 22, 0.2);
+        background: rgba(224, 175, 104, 0.2);
 
         .coin-filter-badge {
-          color: #fb923c;
+          color: #e0af68;
         }
       }
     }
@@ -5538,52 +5550,57 @@ export default defineComponent({
     background: var(--background-color);
 
     .theme-toggle-btn {
-      background: #1f242c;
-      color: #cbd5e1;
+      background: #24283b;
+      color: #c0caf5;
 
       &:hover {
-        background: #2b323d;
-        color: #f8fafc;
+        background: #292e42;
+        color: #7aa2f7;
       }
     }
 
     .full-screen-button {
-      background: #1f242c;
+      background: #24283b;
 
       &:hover {
-        background: #2b323d;
+        background: #292e42;
       }
 
       .full-screen-icon {
-        filter: invert(0.86);
+        filter: invert(0.84) sepia(0.15) hue-rotate(190deg);
       }
     }
   }
 
   .top-progress-bar {
-    background: rgba(148, 163, 184, 0.15);
+    background: rgba(122, 162, 247, 0.15);
   }
 
   .top-progress-bar__fill {
-    background: #22c55e;
+    background: #7aa2f7;
   }
 
   .busy-overlay {
-    background: rgba(11, 14, 18, 0.65);
+    background: rgba(22, 22, 30, 0.7);
   }
 
   .busy-badge {
-    background: #1e242d;
-    color: #f1f5f9;
+    background: #24283b;
+    color: #c0caf5;
+  }
+
+  .busy-spinner {
+    border-color: rgba(192, 202, 245, 0.2);
+    border-top-color: #7aa2f7;
   }
 
   .loader-container .loader {
     :nth-child(1) {
-      color: #2a313c;
+      color: #24283b;
     }
 
     :nth-child(2) {
-      color: #475569;
+      color: #565f89;
     }
 
     .icon {
@@ -5592,70 +5609,70 @@ export default defineComponent({
   }
 
   .timeline-preset-btn {
-    background: rgba(255, 255, 255, 0.07);
-    color: #94a3b8;
+    background: #24283b;
+    color: #787c99;
 
     &:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.15);
-      color: #f1f5f9;
+      background: #292e42;
+      color: #c0caf5;
     }
 
     &--active {
-      background: #64748b;
-      color: #ffffff;
+      background: #7aa2f7;
+      color: #1a1b26;
 
       &:hover:not(:disabled) {
-        background: #475569;
-        color: #ffffff;
+        background: #89b4fa;
+        color: #1a1b26;
       }
     }
 
     &--disabled,
     &:disabled {
-      background: rgba(255, 255, 255, 0.04);
-      color: rgba(148, 163, 184, 0.45);
+      background: #1f2335;
+      color: #414868;
     }
   }
 
   .timeline-track {
-    background: rgba(255, 255, 255, 0.06);
+    background: #24283b;
   }
 
   .timeline-year-tick {
-    color: rgba(148, 163, 184, 0.65);
+    color: #565f89;
   }
 
   .timeline-window {
-    background: rgba(148, 163, 184, 0.22);
+    background: rgba(122, 162, 247, 0.22);
 
     &:hover {
-      background: rgba(148, 163, 184, 0.3);
+      background: rgba(122, 162, 247, 0.3);
     }
 
     &--dragging {
-      background: rgba(148, 163, 184, 0.36);
+      background: rgba(122, 162, 247, 0.38);
     }
   }
 
   .timeline-handle {
-    background: rgba(148, 163, 184, 0.6);
+    background: #7aa2f7;
 
     &:hover {
-      background: #e2e8f0;
+      background: #c0caf5;
     }
   }
 
   .timeline-readout,
   .timeline-dd {
-    color: #94a3b8;
+    color: #787c99;
   }
 
   .timeline-dates {
-    color: #e2e8f0;
+    color: #c0caf5;
   }
 
   .line--disabled {
-    background-color: #262c36 !important;
+    background-color: #24283b !important;
   }
 
   .line__details .line__max-dd strong {
@@ -5664,40 +5681,40 @@ export default defineComponent({
 
   .uplot .u-cursor-x,
   .uplot .u-cursor-y {
-    border-color: rgba(203, 213, 225, 0.42) !important;
+    border-color: rgba(122, 162, 247, 0.45) !important;
   }
 
   .monitor-view {
-    color: #cbd5e1;
+    color: #c0caf5;
 
     .monitor-summary-bar {
-      background: #1c212b;
-      color: #e2e8f0;
+      background: #24283b;
+      color: #c0caf5;
 
       .text-green,
       .text-red,
       .text-yellow {
-        background: var(--background-color);
+        background: #1a1b26;
       }
 
-      .text-green { color: #4ade80; }
-      .text-red { color: #ff6b6b; }
-      .text-yellow { color: #fbbf24; }
+      .text-green { color: #9ece6a; }
+      .text-red { color: #f7768e; }
+      .text-yellow { color: #e0af68; }
     }
 
     .monitor-bots-grid .bot-card {
-      background: #181c24;
+      background: #16161e;
 
       .bot-card__header {
-        background: #1e232d;
+        background: #24283b;
 
         .bot-card__name {
-          background: #262d3a;
-          color: #f1f5f9;
+          background: #1a1b26;
+          color: #c0caf5;
         }
 
         .bot-card__pnl {
-          background: #262d3a;
+          background: #1a1b26;
         }
       }
 
@@ -5705,96 +5722,96 @@ export default defineComponent({
         .pos-row--main {
           .pos-side {
             &--long {
-              background: #15803d;
-              color: #ffffff;
+              background: #485e30;
+              color: #e9f5db;
             }
 
             &--short {
-              background: #dc2626;
-              color: #ffffff;
+              background: #91384b;
+              color: #fde8ec;
             }
           }
 
           .pos-symbol {
-            background: #262d3a;
-            color: #f1f5f9;
+            background: #24283b;
+            color: #c0caf5;
           }
 
           .pos-entry-price {
-            color: #94a3b8;
+            color: #787c99;
           }
         }
 
         .pos-details-grid .detail-row {
-          background: #1e232d;
+          background: #1f2335;
 
           .detail-label {
-            color: #94a3b8;
+            color: #787c99;
           }
 
           .detail-val {
-            color: #f1f5f9;
+            color: #c0caf5;
           }
         }
 
         .bot-card__scanning {
-          color: #64748b;
+          color: #565f89;
         }
       }
 
       .bot-card__footer {
-        background: #1e232d;
-        color: #94a3b8;
+        background: #24283b;
+        color: #787c99;
       }
     }
   }
 
   .coin-modal-overlay {
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(15, 15, 22, 0.78);
   }
 
   .coin-modal {
-    background: #181c24;
+    background: #1a1b26;
 
     .coin-modal-header,
     .coin-modal-footer {
-      background: #1e232d;
+      background: #24283b;
     }
 
     .coin-modal-header {
       .coin-modal-title {
-        color: #f1f5f9;
+        color: #c0caf5;
 
         .coin-modal-subtitle {
-          color: #94a3b8;
+          color: #787c99;
         }
       }
 
       .coin-modal-close {
-        color: #94a3b8;
+        color: #787c99;
 
         &:hover {
-          color: #f1f5f9;
+          color: #c0caf5;
         }
       }
     }
 
     .coin-modal-search-row {
       .coin-modal-search {
-        background: #262d3a;
-        color: #f1f5f9;
+        background: #24283b;
+        color: #c0caf5;
 
         &:focus {
-          background: #2e3748;
+          background: #292e42;
         }
       }
 
       .coin-btn-action {
-        background: #262d3a;
-        color: #e2e8f0;
+        background: #24283b;
+        color: #c0caf5;
 
         &:hover {
-          background: #333d50;
+          background: #292e42;
         }
       }
     }
@@ -5802,34 +5819,43 @@ export default defineComponent({
     .coin-modal-list {
       .coin-modal-item {
         &:hover {
-          background: #1f2530;
+          background: #24283b;
         }
 
         &.coin-modal-item--excluded {
-          background: rgba(248, 113, 113, 0.1);
+          background: rgba(247, 118, 142, 0.12);
         }
 
         .coin-name {
-          color: #f1f5f9;
+          color: #c0caf5;
         }
 
         .coin-trades-count {
-          color: #94a3b8;
+          color: #787c99;
         }
 
         .coin-pnl-badge {
           &.coin-pnl--positive {
-            color: #4ade80;
+            color: #9ece6a;
           }
 
           &.coin-pnl--negative {
-            color: #f87171;
+            color: #f7768e;
           }
         }
       }
 
       .coin-empty-search {
-        color: #64748b;
+        color: #565f89;
+      }
+    }
+
+    .coin-modal-footer .coin-btn-done {
+      background: #7aa2f7;
+      color: #1a1b26;
+
+      &:hover {
+        background: #89b4fa;
       }
     }
   }
