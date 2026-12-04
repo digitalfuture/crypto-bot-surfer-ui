@@ -36,11 +36,11 @@
         </span>
         <span class="summary-sep">|</span>
         <span class="summary-item">
-          BOTS: <strong>{{ displayBotStatusList.length }}/{{ displayBotStatusList.length }} RUNNING</strong>
+          BOTS: {{ displayBotStatusList.length }}/{{ displayBotStatusList.length }} RUNNING
         </span>
         <span class="summary-sep">|</span>
         <span class="summary-item">
-          IN POSITION: <strong>{{ activeLivePositionsCount }} / {{ displayBotStatusList.length }}</strong>
+          IN POSITION: {{ activeLivePositionsCount }} / {{ displayBotStatusList.length }}
         </span>
         <span class="summary-sep">|</span>
         <span class="summary-item">
@@ -55,7 +55,7 @@
         </span>
         <span class="summary-sep">|</span>
         <span class="summary-item">
-          MODE: <strong>{{ isAbsoluteMode ? 'REINVESTMENT (COMPOUND %)' : 'SIMPLE %' }}</strong>
+          MODE: {{ isAbsoluteMode ? 'REINVESTMENT (COMPOUND %)' : 'SIMPLE %' }}
         </span>
         <template v-if="isLiveServer && accountInfo">
           <span class="summary-sep">|</span>
@@ -64,13 +64,13 @@
           </span>
           <span class="summary-sep" v-if="accountInfo.leverage">|</span>
           <span class="summary-item" v-if="accountInfo.leverage">
-            LEVERAGE: <strong>{{ accountInfo.leverage }}x</strong><template v-if="accountInfo.grossExposure !== null"> (GROSS {{ accountInfo.grossExposure.toFixed(2) }}x)</template>
+            LEVERAGE: {{ accountInfo.leverage }}x<template v-if="accountInfo.grossExposure !== null"> (GROSS {{ accountInfo.grossExposure.toFixed(2) }}x)</template>
           </span>
         </template>
         <template v-else>
           <span class="summary-sep">|</span>
           <span class="summary-item">
-            LEVERAGE: <strong>{{ leverage }}x</strong>
+            LEVERAGE: {{ leverage }}x
           </span>
         </template>
       </div>
@@ -1972,6 +1972,7 @@ export default defineComponent({
                 type AnnRow = {
                   side: "LONG" | "SHORT" | "HOLD" | "LIVE" | "";
                   label: string;
+                  action?: string;
                   token: string;
                   price: string;
                 };
@@ -2011,10 +2012,11 @@ export default defineComponent({
                           : tr.trade === "BUY"
                           ? "LONG"
                           : "SHORT";
-                      const action = state ? (state.isOpen ? " OPEN" : " CLOSE") : "";
+                      const action = state ? (state.isOpen ? "OPEN" : "CLOSE") : "";
                       rows.push({
                         side,
-                        label: `${side}${action}`,
+                        label: side,
+                        action,
                         token: tr.tokenName || "",
                         price: formatTradePrice(tr.price),
                       });
@@ -2120,7 +2122,10 @@ export default defineComponent({
                             : r.side === "SHORT"
                             ? "ann-side--short"
                             : "ann-side--meta";
-                        return `<tr><td class="ann-side ${sideClass}">${esc(r.label)}</td><td class="ann-token" style="background:${color}">${esc(r.token)}</td><td class="ann-price" style="background:${color}">${esc(r.price)}</td></tr>`;
+                        const actionHtml = r.action
+                          ? ` <span class="ann-action">${esc(r.action)}</span>`
+                          : "";
+                        return `<tr><td class="ann-side ${sideClass}">${esc(r.label)}${actionHtml}</td><td class="ann-token" style="background:${color}">${esc(r.token)}</td><td class="ann-price" style="background:${color}">${esc(r.price)}</td></tr>`;
                       })
                       .join("");
                   }
@@ -4012,6 +4017,10 @@ export default defineComponent({
     letter-spacing: 0.4px;
     min-width: 98px;
     color: #ffffff;
+
+    .ann-action {
+      font-weight: 400;
+    }
   }
 
   .ann-side--long {
@@ -5035,7 +5044,7 @@ export default defineComponent({
 
         .bot-card__name {
           font-size: var(--ui-font-size);
-          font-weight: 700;
+          font-weight: 400;
           color: #100f0f;
           letter-spacing: 0.4px;
           white-space: nowrap;
@@ -5094,7 +5103,7 @@ export default defineComponent({
 
           .pos-symbol {
             font-size: var(--ui-font-size);
-            font-weight: 700;
+            font-weight: 400;
             color: #100f0f;
             background: #fffcf0;
             padding: 2px 7px;
