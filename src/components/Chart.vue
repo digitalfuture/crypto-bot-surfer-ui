@@ -4349,10 +4349,11 @@ export default defineComponent({
     }
 
     .status-indicator {
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      border: none;
+      border: 1.5px solid #fffcf0;
+      box-sizing: border-box;
       display: inline-block;
       flex-shrink: 0;
 
@@ -5443,6 +5444,8 @@ export default defineComponent({
       }
 
       .status-indicator {
+        border-color: #ffffff;
+
         &--green {
           background-color: #9ece6a;
         }
