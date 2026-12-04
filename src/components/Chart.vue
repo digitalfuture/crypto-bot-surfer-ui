@@ -4027,12 +4027,12 @@ export default defineComponent({
   }
 
   .ann-token {
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .ann-price {
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    font-weight: 700;
   }
 }
 
@@ -4135,7 +4135,7 @@ export default defineComponent({
 
     .live-toggle-badge {
       font-size: var(--ui-font-size);
-      font-weight: 700;
+      font-weight: 400;
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
@@ -4175,7 +4175,7 @@ export default defineComponent({
 
     .use-commission-badge {
       font-size: var(--ui-font-size);
-      font-weight: 700;
+      font-weight: 400;
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
@@ -4214,7 +4214,7 @@ export default defineComponent({
 
     .calc-mode-badge {
       font-size: var(--ui-font-size);
-      font-weight: 700;
+      font-weight: 400;
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
@@ -4248,7 +4248,7 @@ export default defineComponent({
 
     .leverage-label {
       font-size: var(--ui-font-size);
-      font-weight: 700;
+      font-weight: 400;
       letter-spacing: 0.4px;
       color: #6f6e69;
       padding: 0 6px;
@@ -4262,7 +4262,7 @@ export default defineComponent({
       background: transparent;
       color: #100f0f;
       font-size: var(--ui-font-size);
-      font-weight: 700;
+      font-weight: 400;
       letter-spacing: 0.3px;
       line-height: 1;
 
@@ -4273,6 +4273,7 @@ export default defineComponent({
       &.leverage-btn--active {
         background: #282726;
         color: #fffcf0;
+        font-weight: 700;
       }
     }
   }
@@ -4305,14 +4306,14 @@ export default defineComponent({
 
     .live-account-lev {
       font-size: var(--ui-font-size);
-      font-weight: 700;
+      font-weight: 400;
       color: #100f0f;
       letter-spacing: 0.3px;
     }
 
     .live-account-gross {
       font-size: var(--ui-font-size);
-      font-weight: 600;
+      font-weight: 400;
       color: #6f6e69;
       letter-spacing: 0.3px;
     }
@@ -4329,7 +4330,7 @@ export default defineComponent({
     text-transform: uppercase;
     padding: 0 8px;
     font-size: var(--ui-font-size);
-    font-weight: 600;
+    font-weight: 400;
     margin-left: 0;
     letter-spacing: 0.4px;
     user-select: none;
@@ -4367,7 +4368,7 @@ export default defineComponent({
       color: #100f0f;
       padding: 1px 5px;
       font-size: var(--ui-font-size);
-      font-weight: bold;
+      font-weight: 700;
       white-space: nowrap;
     }
 
@@ -4516,7 +4517,7 @@ export default defineComponent({
   color: #fffcf0;
   border: none;
   font-size: var(--ui-font-size);
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.6px;
   text-transform: uppercase;
   user-select: none;
@@ -4605,7 +4606,7 @@ export default defineComponent({
   background: #f2f0e5;
   color: #6f6e69;
   font-size: var(--ui-font-size);
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.3px;
   border: none;
   border-radius: 0;
@@ -4619,6 +4620,7 @@ export default defineComponent({
   &--active {
     background: #282726;
     color: #fffcf0;
+    font-weight: 700;
 
     &:hover:not(:disabled) {
       background: #100f0f;
@@ -4709,7 +4711,7 @@ export default defineComponent({
 }
 
 .timeline-dates {
-  font-weight: 700;
+  font-weight: 400;
   color: #100f0f;
   letter-spacing: 0.2px;
 }
@@ -4800,7 +4802,7 @@ export default defineComponent({
 
   .line__max-dd {
     font-size: var(--ui-font-size);
-    font-weight: 600;
+    font-weight: 400;
     margin-left: auto;
     margin-right: 12px;
     letter-spacing: 0.3px;
@@ -4819,7 +4821,7 @@ export default defineComponent({
   }
 
   .line__last-value {
-    font-weight: bold;
+    font-weight: 700;
     margin-left: 0;
     margin-right: 16px;
   }
@@ -4927,7 +4929,7 @@ export default defineComponent({
     color: #f2f0e5;
     padding: 6px 12px;
     font-size: var(--ui-font-size);
-    font-weight: 600;
+    font-weight: 400;
     letter-spacing: 0.4px;
     margin-bottom: 8px;
     flex-shrink: 0;
@@ -5053,7 +5055,7 @@ export default defineComponent({
 
         .bot-card__pnl {
           font-size: var(--ui-font-size);
-          font-weight: 800;
+          font-weight: 700;
           white-space: nowrap;
           flex-shrink: 0;
           background: #fffcf0;
@@ -5077,7 +5079,7 @@ export default defineComponent({
 
           .pos-side {
             font-size: var(--ui-font-size);
-            font-weight: 800;
+            font-weight: 700;
             padding: 2px 6px;
             color: #fffcf0;
 
@@ -5092,7 +5094,7 @@ export default defineComponent({
 
           .pos-symbol {
             font-size: var(--ui-font-size);
-            font-weight: 800;
+            font-weight: 700;
             color: #100f0f;
             background: #fffcf0;
             padding: 2px 7px;
@@ -5100,7 +5102,7 @@ export default defineComponent({
 
           .pos-entry-price {
             font-size: var(--ui-font-size);
-            font-weight: 700;
+            font-weight: 400;
             color: #6f6e69;
           }
         }
@@ -5122,13 +5124,13 @@ export default defineComponent({
 
             .detail-label {
               color: #6f6e69;
-              font-weight: 700;
+              font-weight: 400;
               font-size: var(--ui-font-size);
               letter-spacing: 0.3px;
             }
 
             .detail-val {
-              font-weight: 800;
+              font-weight: 700;
               color: #100f0f;
               font-size: var(--ui-font-size);
             }
@@ -5143,7 +5145,7 @@ export default defineComponent({
           font-size: var(--ui-font-size);
           color: #6f6e69;
           text-align: center;
-          font-weight: 700;
+          font-weight: 400;
           letter-spacing: 0.5px;
           padding: 14px 0;
         }
@@ -5157,7 +5159,7 @@ export default defineComponent({
         border-top: none;
         font-size: var(--ui-font-size);
         color: #6f6e69;
-        font-weight: 700;
+        font-weight: 400;
         background: #e6e4d9;
         flex-shrink: 0;
       }
@@ -5184,7 +5186,7 @@ export default defineComponent({
 
     .coin-filter-badge {
       font-size: var(--ui-font-size);
-      font-weight: 700;
+      font-weight: 400;
       letter-spacing: 0.4px;
       user-select: none;
       line-height: 1;
@@ -5197,6 +5199,7 @@ export default defineComponent({
 
       .coin-filter-badge {
         color: #bc5215;
+        font-weight: 700;
       }
     }
   }
@@ -5246,7 +5249,7 @@ export default defineComponent({
 
       .coin-modal-subtitle {
         font-size: var(--ui-font-size);
-        font-weight: 500;
+        font-weight: 400;
         color: #6f6e69;
       }
     }
@@ -5294,7 +5297,7 @@ export default defineComponent({
       border-radius: 0;
       padding: 6px 10px;
       font-size: var(--ui-font-size);
-      font-weight: 600;
+      font-weight: 400;
       color: #100f0f;
       cursor: pointer;
       white-space: nowrap;
@@ -5335,7 +5338,7 @@ export default defineComponent({
 
       .coin-name {
         font-size: var(--ui-font-size);
-        font-weight: 700;
+        font-weight: 400;
         color: #100f0f;
         flex: 1;
       }
@@ -5343,7 +5346,7 @@ export default defineComponent({
       .coin-trades-count {
         font-size: var(--ui-font-size);
         color: #6f6e69;
-        font-weight: 500;
+        font-weight: 400;
       }
 
       .coin-pnl-badge {
