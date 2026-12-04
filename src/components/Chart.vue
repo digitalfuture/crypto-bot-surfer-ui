@@ -7,7 +7,12 @@
   <!-- Crisp flat recalculating overlay when switching leverage/reinvest/commission/coins/live -->
   <div v-if="isBusy && !isLoading" class="busy-overlay" aria-live="polite">
     <div class="busy-badge">
-      <span class="busy-spinner" />
+      <span class="dna-pyramid busy-pyramid" aria-hidden="true">
+        <span class="dna-pyramid__down" />
+        <span class="dna-pyramid__right" />
+        <span class="dna-pyramid__up" />
+        <span class="dna-pyramid__left" />
+      </span>
       <span class="busy-text">{{ busyLabel || 'LOADING...' }}</span>
     </div>
   </div>
@@ -371,9 +376,14 @@
 
   <div v-if="isLoading" class="loader-container">
     <div class="loader">
-      <div>DNA</div>
-      <div>TRADE</div>
-      <img src="/favicon.png" alt="DNATRADE" class="icon" />
+      <div class="loader__dna">DNA</div>
+      <div class="loader__trade">TRADE</div>
+      <div class="dna-pyramid icon" aria-hidden="true">
+        <span class="dna-pyramid__down" />
+        <span class="dna-pyramid__right" />
+        <span class="dna-pyramid__up" />
+        <span class="dna-pyramid__left" />
+      </div>
     </div>
   </div>
 
@@ -4656,20 +4666,9 @@ export default defineComponent({
   user-select: none;
 }
 
-.busy-spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255, 252, 240, 0.28);
-  border-top-color: #879a39;
-  border-radius: 50%;
-  animation: busy-spin 0.65s linear infinite;
-  flex-shrink: 0;
-}
-
-@keyframes busy-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.busy-pyramid {
+  --pyr-half: 9px;
+  --pyr-color: #fffcf0;
 }
 
 .loader-container {
@@ -4689,14 +4688,14 @@ export default defineComponent({
     position: relative;
     transform: scale(1.3);
 
-    :nth-child(1) {
+    .loader__dna {
       color: #e6e4d9;
       font-size: 59px;
       line-height: 44px;
       padding-inline-start: 45.9px;
     }
 
-    :nth-child(2) {
+    .loader__trade {
       font-size: 51px;
       line-height: 47px;
       color: #b7b5ac;
@@ -4705,10 +4704,10 @@ export default defineComponent({
 
     .icon {
       position: absolute;
-      top: 0;
+      top: 1px;
       left: 1px;
-      width: 42px;
-      filter: grayscale(1);
+      --pyr-half: 21px;
+      --pyr-color: #878580;
     }
   }
 }
@@ -5722,22 +5721,21 @@ export default defineComponent({
     color: #c0caf5;
   }
 
-  .busy-spinner {
-    border-color: rgba(192, 202, 245, 0.2);
-    border-top-color: #7aa2f7;
+  .busy-pyramid {
+    --pyr-color: #7aa2f7;
   }
 
   .loader-container .loader {
-    :nth-child(1) {
+    .loader__dna {
       color: #24283b;
     }
 
-    :nth-child(2) {
+    .loader__trade {
       color: #565f89;
     }
 
     .icon {
-      filter: grayscale(1) brightness(0.7);
+      --pyr-color: #787c99;
     }
   }
 

@@ -8,7 +8,12 @@ import Chart from "../components/Chart.vue";
     <div class="initial-dna-loader__logo">
       <div class="initial-dna-loader__dna">DNA</div>
       <div class="initial-dna-loader__trade">TRADE</div>
-      <img src="/favicon.png" alt="DNATRADE" class="initial-dna-loader__icon" />
+      <div class="dna-pyramid initial-dna-loader__icon" aria-hidden="true">
+        <span class="dna-pyramid__down"></span>
+        <span class="dna-pyramid__right"></span>
+        <span class="dna-pyramid__up"></span>
+        <span class="dna-pyramid__left"></span>
+      </div>
     </div>
   </div>
   <Chart client:only="vue" />
@@ -56,12 +61,101 @@ import Chart from "../components/Chart.vue";
     padding-inline-start: 0;
   }
 
+  .dna-pyramid {
+    --pyr-half: 21px;
+    --pyr-color: #878580;
+    position: relative;
+    display: inline-block;
+    width: calc(var(--pyr-half) * 2);
+    height: calc(var(--pyr-half) * 2);
+    flex-shrink: 0;
+  }
+
+  .dna-pyramid__down,
+  .dna-pyramid__right,
+  .dna-pyramid__up,
+  .dna-pyramid__left {
+    position: absolute;
+    width: 0;
+    height: 0;
+    display: block;
+  }
+
+  .dna-pyramid__down {
+    top: 0;
+    left: 0;
+    border-left: var(--pyr-half) solid transparent;
+    border-right: var(--pyr-half) solid transparent;
+    border-top: var(--pyr-half) solid var(--pyr-color);
+    opacity: 0;
+    animation: dna-pyr-down 2s infinite linear;
+  }
+
+  .dna-pyramid__right {
+    top: 0;
+    left: 0;
+    border-top: var(--pyr-half) solid transparent;
+    border-bottom: var(--pyr-half) solid transparent;
+    border-left: var(--pyr-half) solid var(--pyr-color);
+    animation: dna-pyr-right 2s infinite linear;
+  }
+
+  .dna-pyramid__up {
+    top: var(--pyr-half);
+    left: 0;
+    border-left: var(--pyr-half) solid transparent;
+    border-right: var(--pyr-half) solid transparent;
+    border-bottom: var(--pyr-half) solid var(--pyr-color);
+    animation: dna-pyr-up 2s infinite linear;
+  }
+
+  .dna-pyramid__left {
+    top: 0;
+    left: var(--pyr-half);
+    border-top: var(--pyr-half) solid transparent;
+    border-bottom: var(--pyr-half) solid transparent;
+    border-right: var(--pyr-half) solid var(--pyr-color);
+    animation: dna-pyr-left 2s infinite linear;
+  }
+
+  @keyframes dna-pyr-down {
+    0% { opacity: 0; }
+    25% { opacity: 0.5; }
+    50% { opacity: 1; }
+    75% { opacity: 0.5; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes dna-pyr-right {
+    0% { opacity: 0.5; }
+    25% { opacity: 1; }
+    50% { opacity: 0.5; }
+    75% { opacity: 0; }
+    100% { opacity: 0.5; }
+  }
+
+  @keyframes dna-pyr-up {
+    0% { opacity: 1; }
+    25% { opacity: 0.5; }
+    50% { opacity: 0; }
+    75% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes dna-pyr-left {
+    0% { opacity: 0.5; }
+    25% { opacity: 0; }
+    50% { opacity: 0.5; }
+    75% { opacity: 1; }
+    100% { opacity: 0.5; }
+  }
+
   .initial-dna-loader__icon {
     position: absolute;
-    top: 0;
+    top: 1px;
     left: 1px;
-    width: 42px;
-    filter: grayscale(1);
+    --pyr-half: 21px;
+    --pyr-color: #878580;
   }
 
   :root[data-theme="dark"] .initial-dna-loader__dna {
@@ -73,6 +167,6 @@ import Chart from "../components/Chart.vue";
   }
 
   :root[data-theme="dark"] .initial-dna-loader__icon {
-    filter: grayscale(1) brightness(0.7);
+    --pyr-color: #787c99;
   }
 </style>
