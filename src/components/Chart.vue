@@ -99,19 +99,16 @@
 
         <div class="bot-card__body">
           <template v-if="bot.positions && bot.positions.length > 0">
-            <div
-              v-for="pos in bot.positions"
-              :key="pos.symbol"
-              class="pos-item-container"
-              style="margin-bottom: 6px; padding-bottom: 4px;"
-            >
-              <div class="pos-row pos-row--main" style="display: flex; align-items: center; justify-content: space-between;">
-                <div>
-                  <span class="pos-side" :class="pos.side === 'LONG' ? 'pos-side--long' : 'pos-side--short'">
-                    {{ pos.side }}
-                  </span>
-                  <span class="pos-symbol">{{ pos.symbol }}</span>
-                </div>
+            <div class="pos-list">
+              <div
+                v-for="pos in bot.positions"
+                :key="pos.symbol"
+                class="pos-row pos-row--main pos-row--multi"
+              >
+                <span class="pos-side" :class="pos.side === 'LONG' ? 'pos-side--long' : 'pos-side--short'">
+                  {{ pos.side }}
+                </span>
+                <span class="pos-symbol">{{ pos.symbol }}</span>
                 <span class="pos-entry-price">
                   @{{ formatTarget(pos.entryPrice) }}
                 </span>
@@ -5080,17 +5077,32 @@ export default defineComponent({
         justify-content: space-between;
         overflow: hidden;
 
-        .pos-row--main {
+        .pos-list {
           display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .pos-row--main {
+          display: grid;
+          grid-template-columns: 58px minmax(0, 1fr) auto;
           align-items: center;
           gap: 6px;
           margin-bottom: 5px;
+
+          &.pos-row--multi {
+            margin-bottom: 0;
+          }
 
           .pos-side {
             font-size: var(--ui-font-size);
             font-weight: 700;
             padding: 2px 6px;
             color: #fffcf0;
+            box-sizing: border-box;
+            width: 100%;
+            text-align: center;
+            white-space: nowrap;
 
             &--long {
               background: var(--green-color);
@@ -5107,12 +5119,22 @@ export default defineComponent({
             color: #100f0f;
             background: #fffcf0;
             padding: 2px 7px;
+            justify-self: start;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            box-sizing: border-box;
           }
 
           .pos-entry-price {
             font-size: var(--ui-font-size);
             font-weight: 400;
             color: #6f6e69;
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
           }
         }
 
