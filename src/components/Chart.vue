@@ -155,22 +155,20 @@
         </button>
       </div>
 
-      <!-- Coin List / Filter Toggle (read-only view on live server, interactive filter on demo/test) -->
+      <!-- Coin Filter Toggle (demo/test UI only; live CSV has no per-coin PnL) -->
       <div
-        v-if="allCoins.length > 0"
+        v-if="!isLiveServer && allCoins.length > 0"
         class="coin-filter-container clip-right cursor-pointer"
-        :class="{ 'coin-filter--filtered': !isLiveServer && excludedCoins.size > 0 }"
+        :class="{ 'coin-filter--filtered': excludedCoins.size > 0 }"
         @click.stop.prevent="toggleCoinFilter"
         :title="
-          isLiveServer
-            ? 'Traded coins (' + allCoins.length + ') - Click to view list (read-only)'
-            : excludedCoins.size > 0
+          excludedCoins.size > 0
             ? 'Coins: ' + (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' active (' + excludedCoins.size + ' excluded) - Click to manage'
             : 'Coins: all ' + allCoins.length + ' active - Click to filter'
         "
       >
         <span class="coin-filter-badge">
-          {{ !isLiveServer && excludedCoins.size > 0 ? (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' COINS' : 'COINS (' + allCoins.length + ')' }}
+          {{ excludedCoins.size > 0 ? (allCoins.length - excludedCoins.size) + '/' + allCoins.length + ' COINS' : 'COINS (' + allCoins.length + ')' }}
         </span>
       </div>
 
