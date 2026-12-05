@@ -5251,13 +5251,18 @@ export default defineComponent({
     align-content: start;
     gap: 8px;
 
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
       grid-template-columns: repeat(2, 1fr);
       gap: 6px;
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 768px) {
       grid-template-columns: 1fr;
+      gap: 6px;
+
+      .bot-card {
+        min-height: 0;
+      }
     }
 
     .bot-card {
