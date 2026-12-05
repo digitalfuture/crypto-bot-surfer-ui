@@ -6141,12 +6141,12 @@ export default defineComponent({
 
 // ==========================================
 // Compact Mobile Layout (<= 768px)
-// Uniform plaque background, zero outer padding, full-height chamfer at same 1.5:1 angle
+// Uniform plaque background, zero outer padding, desktop-style blunt chamfer at 1.5:1 angle
 // ==========================================
 @media (max-width: 768px) {
   .clip-right,
   .clip-right:before {
-    clip-path: polygon(100% 0, calc(100% - 36px) 100%, 0 100%, 0 0);
+    clip-path: polygon(100% 0, 100% 16px, calc(100% - 12px) 100%, 0 100%, 0 0);
   }
 
   .top-bar {
@@ -6165,7 +6165,7 @@ export default defineComponent({
     .coin-filter-container,
     .arrows-toggle-container {
       height: 24px;
-      padding: 0 32px 0 8px;
+      padding: 0 16px 0 8px;
       gap: 6px;
     }
 
@@ -6250,9 +6250,9 @@ export default defineComponent({
   .top-bar-right {
     .theme-toggle-btn,
     .full-screen-button {
-      width: 56px;
+      width: 34px;
       height: 24px;
-      padding: 0 26px 0 6px;
+      padding: 0 6px 0 0;
     }
 
     .theme-toggle-btn svg,
@@ -6298,7 +6298,7 @@ export default defineComponent({
 
   .line__details {
     margin: 0;
-    padding: 0 32px 0 8px;
+    padding: 0 16px 0 8px;
     height: 24px;
     gap: 8px;
     color: inherit;
